@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bilkent Comms
 
-## Getting Started
+A community platform for Bilkent University students. Built with Next.js and Supabase.
 
-First, run the development server:
+## Local setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. Create `.env.local` in this folder:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+   ```
+3. Set up Supabase (below).
+4. `npm run dev` and open http://localhost:3000
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supabase setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Database.** Run each file in `supabase/migrations/` in order: SQL Editor → New query → paste → Run.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Auth settings** (Authentication in the dashboard):
 
-## Learn More
+- *Sign In / Providers → Email*: keep **Confirm email** on. Users get a session only after verifying.
+- *URL Configuration*: set **Site URL** to `http://localhost:3000` (later, the Vercel URL), and add `http://localhost:3000/**` to **Redirect URLs**.
+- *Emails → Templates → Confirm signup* (editable only after custom SMTP is set up): change the link so verification works on any device (e.g. a phone). Until then the default template works, but only in the browser used to sign up:
+  ```html
+  <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>
+  ```
+- *Emails → SMTP Settings*: Supabase's built-in email only sends to members of your Supabase organization and is heavily rate-limited. To let real students sign up, connect a custom SMTP provider (e.g. Resend or Brevo).
 
-To learn more about Next.js, take a look at the following resources:
+## How sign-up is restricted
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Allowed email domains live in the `universities` table (currently only `bilkent.edu.tr`, including subdomains such as `ug.bilkent.edu.tr`). A trigger on `auth.users` rejects any other domain, so the rule holds even if someone calls the Supabase API directly. To add a university, insert a row into that table.

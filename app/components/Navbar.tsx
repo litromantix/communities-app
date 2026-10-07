@@ -17,13 +17,21 @@ export default async function Navbar() {
 
         <div className="flex items-center gap-1 text-sm sm:gap-2">
           <Link
-            href="/"
+            href="/communities"
             className="hidden rounded-lg px-3 py-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:block"
           >
             Explore
           </Link>
           {profile ? (
             <>
+              {profile.is_platform_admin && (
+                <Link
+                  href="/admin"
+                  className="rounded-lg px-3 py-2 font-medium text-indigo-600 transition hover:bg-indigo-50"
+                >
+                  Admin
+                </Link>
+              )}
               <Link
                 href="/profile"
                 className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-slate-100"

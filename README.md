@@ -27,6 +27,15 @@ A community platform for Bilkent University students. Built with Next.js and Sup
   ```
 - *Emails → SMTP Settings*: Supabase's built-in email only sends to members of your Supabase organization and is heavily rate-limited. To let real students sign up, connect a custom SMTP provider (e.g. Resend or Brevo).
 
+## Platform admins
+
+Platform admins review community requests at `/admin`. To make someone an admin, run in the SQL Editor:
+
+```sql
+update public.profiles set is_platform_admin = true
+where id = (select id from auth.users where email = 'name@ug.bilkent.edu.tr');
+```
+
 ## How sign-up is restricted
 
 Allowed email domains live in the `universities` table (currently only `bilkent.edu.tr`, including subdomains such as `ug.bilkent.edu.tr`). A trigger on `auth.users` rejects any other domain, so the rule holds even if someone calls the Supabase API directly. To add a university, insert a row into that table.

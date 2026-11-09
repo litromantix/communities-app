@@ -1,0 +1,58 @@
+import { getAnnouncements, ANNOUNCEMENT_FEED_LIMIT } from "@/lib/announcements";
+import type { CommunityRole } from "@/lib/communities/shared";
+import AnnouncementForm from "./AnnouncementForm";
+
+export default async function Announcements({ communityId, role }: {
+  communityId: string;
+  role: CommunityRole | null;
+}) {
+  const { announcements, error } = role
+    ? await getAnnouncements(communityId)
+    : { announcements: [], error: undefined };
+
+  return (
+    <section aria-labelledby="announcements-heading" className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-8">
+      <div className="mb-6">
+        <h2 id="announcements-heading" className="text-xl font-bold tracking-tight">Announcements</h2>
+        <p className="mt-1 text-sm text-slate-500">The latest news from your community admins.</p>
+      </div>
+      {!role ? (
+        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+          <h3 className="font-semibold text-slate-800">Stay in the loop</h3>
+          <p className="mt-2 text-sm leading-relaxed text-slate-500">Join this community to read announcements and keep up with what&apos;s happening.</p>
+        </div>
+      ) : error ? (
+        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{error}</p>
+      ) : (
+        <>
+          {role === "admin" && <AnnouncementForm communityId={communityId} />}
+          {announcements.length === 0 ? (
+            <div className="py-8 text-center">
+              <h3 className="font-semibold text-slate-800">No announcements yet</h3>
+              <p className="mt-2 text-sm text-slate-500">{role === "admin" ? "Welcome your members with a first update." : "Updates from your community admins will appear here."}</p>
+            </div>
+          ) : (
+            <div className={role === "admin" ? "mt-6 space-y-6" : "space-y-6"}>
+              {announcements.map((announcement) => (
+                <article key={announcement.id} className="border-t border-slate-100 pt-6">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <span className="font-medium text-indigo-700">{announcement.author?.full_name ?? "Community admin"}</span>
+                    <span aria-hidden="true">·</span>
+                    <time dateTime={announcement.created_at}>
+                      {new Date(announcement.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" })}
+                    </time>
+                  </div>
+                  <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight">{announcement.title}</h3>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{announcement.body}</p>
+                </article>
+              ))}
+              {announcements.length === ANNOUNCEMENT_FEED_LIMIT && (
+                <p className="text-xs text-slate-500">Showing the latest {ANNOUNCEMENT_FEED_LIMIT} announcements.</p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

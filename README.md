@@ -39,3 +39,20 @@ where id = (select id from auth.users where email = 'name@ug.bilkent.edu.tr');
 ## How sign-up is restricted
 
 Allowed email domains live in the `universities` table (currently only `bilkent.edu.tr`, including subdomains such as `ug.bilkent.edu.tr`). A trigger on `auth.users` rejects any other domain, so the rule holds even if someone calls the Supabase API directly. To add a university, insert a row into that table.
+
+## Community announcements
+
+Run `0004_announcements.sql` once after the previous migrations. On an approved
+community page, community admins can publish a title (3–120 characters) and a
+message (1–5,000 characters). Members can read the latest 20 announcements, newest
+first. Students who haven't joined see an invitation to join instead of the feed.
+Platform-admin access alone doesn't grant publishing or reading rights.
+
+To test with your existing account, open a community you created and had approved,
+publish a welcome announcement, and refresh to confirm it persists. Pending,
+rejected, and suspended communities have no announcement feed. Editing and
+deleting announcements are not included yet.
+
+Run the server-action checks with `node --test tests/announcements.test.mjs`.
+Database permissions and the member-only reading flow still need testing against
+Supabase after the migration is applied.

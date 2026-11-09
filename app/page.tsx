@@ -32,13 +32,13 @@ export default async function Home() {
           className="pointer-events-none absolute left-[-10%] top-32 -z-10 h-72 w-72 rounded-full bg-sky-300/30 blur-3xl"
         />
 
-        <div className="mx-auto max-w-4xl px-6 pb-16 pt-20 text-center sm:pt-28">
+        <div className="mx-auto max-w-4xl px-4 pb-12 pt-12 text-center sm:px-6 sm:pb-16 sm:pt-20">
           <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/70 px-3 py-1 text-xs font-medium text-indigo-700 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
             Exclusively for Bilkent students
           </span>
 
-          <h1 className="mt-6 text-5xl font-bold tracking-tight text-slate-900 sm:text-6xl">
+          <h1 className="mt-6 text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-6xl">
             Find your people
             <br />
             <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 bg-clip-text text-transparent">
@@ -46,7 +46,7 @@ export default async function Home() {
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-500">
+          <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-slate-500">
             Join communities built around what you love, from clubs and courses
             to Friday football and late-night chess.
           </p>
@@ -71,8 +71,8 @@ export default async function Home() {
       </section>
 
       {/* Popular */}
-      <section className="mx-auto max-w-6xl px-6 pb-16">
-        <div className="mb-6 flex items-end justify-between">
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-bold tracking-tight">Popular at Bilkent</h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -98,7 +98,7 @@ export default async function Home() {
 
       {/* Recent */}
       {recent.length > 3 && (
-        <section className="mx-auto max-w-6xl px-6 pb-16">
+        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
           <div className="mb-6">
             <h2 className="text-2xl font-bold tracking-tight">Recently created</h2>
             <p className="mt-1 text-sm text-slate-500">New on campus. Get in early.</p>
@@ -108,7 +108,7 @@ export default async function Home() {
       )}
 
       {/* Create CTA */}
-      <section className="mx-auto max-w-6xl px-6 pb-24 pt-4">
+      <section className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
         <div className="relative overflow-hidden rounded-3xl bg-slate-900 px-8 py-12 sm:px-12">
           <div
             aria-hidden

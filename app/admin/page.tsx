@@ -20,9 +20,9 @@ export default async function AdminPage() {
   const categoryNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-12">
-      <span className="text-sm font-semibold text-indigo-600">Platform admin</span>
-      <h1 className="mt-1 text-3xl font-bold tracking-tight">Community requests</h1>
+    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <span className="inline-flex rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">Platform admin</span>
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Community requests</h1>
       <p className="mt-1 text-slate-500">
         {pending.length} waiting for review. Approved communities become visible to
         everyone, and the creator becomes their community admin.
@@ -32,7 +32,7 @@ export default async function AdminPage() {
         {pending.length === 0 && <EmptyState title="All caught up">No pending requests.</EmptyState>}
 
         {pending.map((c) => (
-          <article key={c.id} className="rounded-3xl border border-slate-200/80 bg-white p-6">
+          <article key={c.id} className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7">
             <div className="flex items-start gap-4">
               <div
                 className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-2xl ${gradientFor(c.color)}`}
@@ -42,7 +42,7 @@ export default async function AdminPage() {
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/communities/${c.id}`}
-                  className="text-lg font-semibold tracking-tight hover:underline"
+                  className="break-words text-lg font-semibold tracking-tight hover:underline"
                 >
                   {c.name}
                 </Link>
@@ -67,24 +67,27 @@ export default async function AdminPage() {
               className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row"
             >
               <input type="hidden" name="communityId" value={c.id} />
-              <input
-                name="reason"
-                placeholder="Reason (shown to the creator if rejected)"
-                maxLength={300}
-                className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
-              />
-              <div className="flex gap-2">
+              <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
+                Review note <span className="font-normal text-slate-500">(optional)</span>
+                <input
+                  name="reason"
+                  placeholder="Reason (shown to the creator if rejected)"
+                  maxLength={300}
+                  className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
+                />
+              </label>
+              <div className="flex items-end gap-2">
                 <button
                   name="decision"
                   value="reject"
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                  className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
                 >
                   Reject
                 </button>
                 <button
                   name="decision"
                   value="approve"
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+                  className="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-700"
                 >
                   Approve
                 </button>

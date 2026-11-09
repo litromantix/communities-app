@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "./components/Navbar";
+import Link from "next/link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,9 +25,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-dvh flex flex-col">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-5 focus:py-3 focus:text-indigo-700">Skip to content</a>
         <Navbar />
-        {children}
+        <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children}
+        </div>
+        <footer className="border-t border-slate-200/80 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="text-slate-500"><span className="font-semibold text-slate-800">Bilkent Comms</span> · Find your people on campus.</p>
+            <Link href="/communities" className="font-medium text-indigo-600 hover:text-indigo-800">Explore communities <span aria-hidden="true">↗</span></Link>
+          </div>
+        </footer>
       </body>
     </html>
   );

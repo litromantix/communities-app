@@ -40,7 +40,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       </label>
       <FormError message={state.error} />
       {state.saved && !pending && (
-        <p className="rounded-xl bg-green-50 px-3.5 py-2.5 text-sm text-green-700">
+        <p role="status" className="rounded-xl bg-green-50 px-3.5 py-2.5 text-sm text-green-700">
           Profile saved.
         </p>
       )}

@@ -13,12 +13,12 @@ export default function AuthCard({ title, subtitle, children }: AuthCardProps) {
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_0%,rgba(99,102,241,0.15),transparent_70%)]"
       />
-      <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-8 shadow-xl shadow-slate-200/50">
+      <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/40 sm:p-10">
         <Link href="/" className="text-sm font-semibold text-indigo-600">
           Bilkent Comms
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+        <h1 className="mt-4 text-3xl font-bold tracking-tight">{title}</h1>
+        {subtitle && <p className="mt-2 text-sm leading-relaxed text-slate-500">{subtitle}</p>}
         <div className="mt-6">{children}</div>
       </div>
     </main>
@@ -60,7 +60,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-xl bg-indigo-600 py-2.5 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
+      className="w-full rounded-xl bg-indigo-600 py-3 font-medium text-white transition hover:bg-indigo-700 disabled:opacity-50"
     >
       {pending ? "Please wait…" : children}
     </button>

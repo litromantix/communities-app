@@ -24,7 +24,7 @@ export default function CreateCommunityForm({ categories }: { categories: Catego
 
   return (
     <form action={action} className="space-y-6">
-      {/* Preview */}
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Community details</h2><span className="text-xs font-medium text-slate-500">Live preview</span></div>
       <div className="overflow-hidden rounded-2xl border border-slate-200">
         <div className={`relative h-20 bg-gradient-to-br ${COMMUNITY_COLORS[color]}`}>
           <div className="absolute -bottom-6 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl shadow-md ring-4 ring-white">
@@ -97,11 +97,10 @@ export default function CreateCommunityForm({ categories }: { categories: Catego
               type="button"
               onClick={() => setIcon(i)}
               aria-pressed={icon === i}
-              className={`flex h-11 w-11 items-center justify-center rounded-xl border text-xl transition ${
-                icon === i
+              className={`flex h-11 w-11 items-center justify-center rounded-xl border text-xl transition ${icon === i
                   ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/30"
                   : "border-slate-200 hover:border-slate-300"
-              }`}
+                }`}
             >
               {i}
             </button>
@@ -120,14 +119,14 @@ export default function CreateCommunityForm({ categories }: { categories: Catego
               onClick={() => setColor(key)}
               aria-label={key}
               aria-pressed={color === key}
-              className={`h-9 w-9 rounded-full bg-gradient-to-br ${gradient} transition ${
-                color === key ? "ring-2 ring-slate-900 ring-offset-2" : "hover:scale-110"
-              }`}
+              className={`h-11 w-11 rounded-full bg-gradient-to-br ${gradient} transition ${color === key ? "ring-2 ring-slate-900 ring-offset-2" : "hover:scale-110"
+                }`}
             />
           ))}
         </div>
       </fieldset>
 
+      <p className="border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-500">Your community stays private until a platform admin approves it.</p>
       <FormError message={state.error} />
       <SubmitButton pending={pending}>Submit for approval</SubmitButton>
     </form>

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
+  --background: #f7f8fc;
   --foreground: #0f172a;
 }
 
@@ -16,4 +16,43 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: #e0e7ff;
+  color: #312e81;
+}
+
+:focus-visible {
+  outline: 3px solid #6366f1;
+  outline-offset: 4px;
+}
+
+button:not(:disabled), select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+}
+
+input, textarea, select {
+  font-size: 1rem;
+}
+
+textarea {
+  resize: vertical;
+}
+
+main {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

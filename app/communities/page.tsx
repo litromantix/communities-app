@@ -30,17 +30,16 @@ export default async function CommunitiesPage({
   };
 
   const chip = (active: boolean) =>
-    `rounded-full border px-4 py-2 text-sm transition ${
-      active
-        ? "border-indigo-600 bg-indigo-600 text-white"
-        : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+    `shrink-0 whitespace-nowrap rounded-xl border px-4 py-2.5 text-sm font-medium transition ${active
+      ? "border-indigo-600 bg-indigo-600 text-white"
+      : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
     }`;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Explore communities</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl tracking-tight">Explore communities</h1>
           <p className="mt-1 text-slate-500">
             Find your people among Bilkent&apos;s communities.
           </p>
@@ -53,23 +52,25 @@ export default async function CommunitiesPage({
         </Link>
       </div>
 
-      <div className="mt-8">
-        <SearchBar defaultValue={q} category={category ?? undefined} />
-      </div>
+      <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white/70 p-3 sm:p-5">
+        <div>
+          <SearchBar defaultValue={q} category={category ?? undefined} />
+        </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Link href={categoryHref()} className={chip(!category)}>
-          All
-        </Link>
-        {categories.map((c) => (
-          <Link key={c.slug} href={categoryHref(c.slug)} className={chip(c.slug === category)}>
-            <span className="mr-1.5">{c.emoji}</span>
-            {c.name}
+        <nav aria-label="Filter by category" className="mt-4 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap">
+          <Link href={categoryHref()} aria-current={!category ? "true" : undefined} className={chip(!category)}>
+            All
           </Link>
-        ))}
+          {categories.map((c) => (
+            <Link key={c.slug} href={categoryHref(c.slug)} aria-current={c.slug === category ? "true" : undefined} className={chip(c.slug === category)}>
+              <span className="mr-1.5">{c.emoji}</span>
+              {c.name}
+            </Link>
+          ))}
+        </nav>
       </div>
 
-      <p className="mb-5 mt-10 text-sm text-slate-500">
+      <p className="mb-5 mt-8 text-sm text-slate-500">
         {communities.length} {communities.length === 1 ? "community" : "communities"}
         {q && (
           <>

@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Category, Community } from "./shared";
+import type { Category, Community, CommunityRole, Member } from "./shared";
 
 // Data access for communities (server only). Shared types and helpers that
 // client components can also use live in ./shared.
@@ -86,4 +86,43 @@ export async function getPendingCommunities(): Promise<PendingCommunity[]> {
     .eq("status", "pending")
     .order("created_at");
   return (data as PendingCommunity[] | null) ?? [];
+}
+
+// The viewer's role in a community, or null if they aren't a member.
+export async function getMyRole(
+  communityId: string,
+  userId: string,
+): Promise<CommunityRole | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("community_members")
+    .select("role")
+    .eq("community_id", communityId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  return (data?.role as CommunityRole | undefined) ?? null;
+}
+
+// Admins first, then everyone else in the order they joined.
+export async function getMembers(communityId: string): Promise<Member[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("community_members")
+    .select("role, joined_at, profile:profiles(id, full_name, department)")
+    .eq("community_id", communityId)
+    .order("role")
+    .order("joined_at");
+  return (data as Member[] | null) ?? [];
+}
+
+// Approved communities the user belongs to.
+export async function getJoinedCommunities(userId: string): Promise<Community[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("community_members")
+    .select("joined_at, community:communities!inner(*)")
+    .eq("user_id", userId)
+    .eq("community.status", "approved")
+    .order("joined_at", { ascending: false });
+  return (data ?? []).map((row) => row.community as unknown as Community);
 }

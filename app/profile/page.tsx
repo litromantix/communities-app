@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyCommunityRequests, gradientFor, type CommunityStatus } from "@/lib/communities";
+import {
+  getJoinedCommunities,
+  getMyCommunityRequests,
+  gradientFor,
+  type CommunityStatus,
+} from "@/lib/communities";
 import { getCurrentProfile } from "@/lib/profile";
 import ProfileForm from "./ProfileForm";
 
@@ -18,58 +23,104 @@ export default async function ProfilePage() {
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/profile");
 
-  const requests = await getMyCommunityRequests(profile.id);
+  const [joined, requests] = await Promise.all([
+    getJoinedCommunities(profile.id),
+    getMyCommunityRequests(profile.id),
+  ]);
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 px-6 py-12">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight">Your profile</h1>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <header>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your profile</h1>
         <p className="mt-1 text-slate-500">
           {profile.university?.name} · Visible to other signed-in students
         </p>
-        <div className="mt-6 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/50 sm:p-8">
+      </header>
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+        <section className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+          <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-6">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-xl font-bold text-indigo-700">{profile.full_name.charAt(0).toUpperCase()}</span>
+            <div className="min-w-0"><h2 className="font-semibold">Personal details</h2><p className="text-sm text-slate-500">Let your community get to know you.</p></div>
+          </div>
           <ProfileForm profile={profile} />
-        </div>
-      </section>
+        </section>
 
-      <section>
-        <div className="flex items-end justify-between">
-          <h2 className="text-xl font-bold tracking-tight">Communities you created</h2>
-          <Link
-            href="/communities/new"
-            className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
-          >
-            + New
-          </Link>
-        </div>
-
-        {requests.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-500">You haven&apos;t created any communities yet.</p>
-        ) : (
-          <ul className="mt-4 divide-y divide-slate-100 rounded-3xl border border-slate-200/80 bg-white">
-            {requests.map((c) => (
-              <li key={c.id}>
-                <Link
-                  href={`/communities/${c.id}`}
-                  className="flex items-center gap-4 px-5 py-4 transition hover:bg-slate-50"
-                >
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xl ${gradientFor(c.color)}`}
-                  >
-                    {c.icon}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${STATUS_STYLES[c.status]}`}
-                  >
-                    {c.status}
-                  </span>
+        <div className="min-w-0 space-y-8">
+          <section>
+            <h2 className="text-xl font-bold tracking-tight">Your communities</h2>
+            {joined.length === 0 ? (
+              <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm leading-relaxed text-slate-500">
+                You haven&apos;t joined any communities yet.{" "}
+                <Link href="/communities" className="font-medium text-indigo-600 hover:underline">
+                  Explore
                 </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+              </p>
+            ) : (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {joined.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/communities/${c.id}`}
+                      className="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-3 transition hover:border-indigo-200 hover:shadow-md"
+                    >
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xl ${gradientFor(c.color)}`}
+                      >
+                        {c.icon}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium">{c.name}</span>
+                        <span className="text-xs text-slate-500">
+                          {c.member_count} {c.member_count === 1 ? "member" : "members"}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold tracking-tight">Your requests</h2>
+              <Link
+                href="/communities/new"
+                className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                + New
+              </Link>
+            </div>
+
+            {requests.length === 0 ? (
+              <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm leading-relaxed text-slate-500">You haven&apos;t created any communities yet.</p>
+            ) : (
+              <ul className="mt-4 divide-y divide-slate-100 rounded-3xl border border-slate-200/80 bg-white">
+                {requests.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/communities/${c.id}`}
+                      className="flex items-center gap-4 px-5 py-4 transition hover:bg-slate-50"
+                    >
+                      <span
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xl ${gradientFor(c.color)}`}
+                      >
+                        {c.icon}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium capitalize ${STATUS_STYLES[c.status]}`}
+                      >
+                        {c.status}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </main>
   );
 }

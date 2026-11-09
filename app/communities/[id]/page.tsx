@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCategories, getCommunity, gradientFor } from "@/lib/communities";
+import {
+  getCategories,
+  getCommunity,
+  getMembers,
+  getMyRole,
+  gradientFor,
+} from "@/lib/communities";
 import { getCurrentProfile } from "@/lib/profile";
+import MembershipButton from "./MembershipButton";
 
 export async function generateMetadata({
   params,
@@ -38,6 +45,11 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
   const category = categories.find((c) => c.slug === community.category);
   const banner = community.status !== "approved" ? STATUS_BANNERS[community.status] : null;
   const isCreator = profile?.id === community.created_by;
+  const isApproved = community.status === "approved";
+  const [members, myRole] = await Promise.all([
+    isApproved ? getMembers(community.id) : [],
+    profile ? getMyRole(community.id, profile.id) : null,
+  ]);
   const created = new Date(community.created_at).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -45,11 +57,12 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
   });
 
   return (
-    <main className="flex-1">
-      <div className={`h-40 bg-gradient-to-br sm:h-52 ${gradientFor(community.color)}`} />
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8">
+      <Link href="/communities" className="mb-5 inline-flex text-sm font-medium text-slate-500 hover:text-indigo-600">← Back to explore</Link>
+      <div className={`h-32 rounded-3xl bg-gradient-to-br sm:h-44 ${gradientFor(community.color)}`} />
 
-      <div className="mx-auto max-w-4xl px-6 pb-20">
-        <div className="-mt-12 flex h-24 w-24 items-center justify-center rounded-3xl bg-white text-5xl shadow-lg ring-4 ring-white">
+      <div className="px-2 pb-12 sm:px-8 sm:pb-16">
+        <div className="relative -mt-10 flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-md ring-4 ring-white">
           {community.icon}
         </div>
 
@@ -63,8 +76,8 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
         )}
 
         <div className="mt-6 flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
-          <div>
-            <h1 className="text-4xl font-bold tracking-tight">{community.name}</h1>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{community.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
               {category && (
                 <Link
@@ -90,38 +103,71 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
             </div>
           </div>
 
-          {community.status === "approved" && (
-            // Joining arrives with the membership feature.
-            <button
-              disabled
-              title="Coming soon"
-              className="shrink-0 rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white opacity-60"
-            >
-              Join community
-            </button>
-          )}
+          {isApproved && <MembershipButton communityId={community.id} role={myRole} />}
         </div>
 
-        <section className="mt-10 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">About</h2>
-          <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700">
-            {community.description}
-          </p>
+        <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="min-w-0 space-y-6">
+            <section className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">About</h2>
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700">
+                {community.description}
+              </p>
 
-          {community.tags.length > 0 && (
-            <div className="mt-6 flex flex-wrap gap-2">
-              {community.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/communities?q=${encodeURIComponent(tag)}`}
-                  className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
-                >
-                  #{tag}
-                </Link>
-              ))}
-            </div>
+              {community.tags.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {community.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/communities?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-slate-200 px-3 py-1 text-sm text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+          </div>
+
+          {isApproved && (
+            <section className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                Members · {members.length}
+              </h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {members.map((m) =>
+                  m.profile ? (
+                    <li key={m.profile.id} className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
+                        {m.profile.full_name.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate font-medium">{m.profile.full_name}</span>
+                          {m.role === "admin" && (
+                            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
+                              Admin
+                            </span>
+                          )}
+                          {m.profile.id === profile?.id && (
+                            <span className="text-xs text-slate-400">(you)</span>
+                          )}
+                        </span>
+                        {m.profile.department && (
+                          <span className="block truncate text-sm text-slate-500">
+                            {m.profile.department}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </section>
           )}
-        </section>
+        </div>
       </div>
     </main>
   );

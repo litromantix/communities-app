@@ -47,3 +47,11 @@ export function parseTags(input: string) {
     .filter((t) => t.length > 0 && t.length <= 24);
   return [...new Set(tags)];
 }
+
+export type CommunityRole = "admin" | "member";
+
+export type Member = {
+  role: CommunityRole;
+  joined_at: string;
+  profile: { id: string; full_name: string; department: string | null } | null;
+};

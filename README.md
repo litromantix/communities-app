@@ -82,3 +82,23 @@ member and non-member permissions with a second account before launch.
 
 Run `node --test tests/*.test.mjs` for announcement and event server-action tests.
 Live database/RLS and signed-in browser checks require applying the migration.
+
+
+## Community settings
+
+Run `0007_community_settings.sql` once after `0006`. Current community admins see
+**Community settings** on their approved community page. They can edit its name,
+description, category, up to five tags (24 characters each), icon, and colour.
+Changes appear immediately on the community page, in Explore, and on profiles.
+The form keeps your input when a save fails and previews the community identity.
+
+Only admins of approved communities can access the settings page and save changes.
+Platform-admin status or having created a community does not independently grant
+editing access. Database column grants protect status, owner, university, review
+fields, timestamps, and member counts. Existing database triggers still manage
+counts and timestamps. Pending/rejected/suspended communities cannot be edited.
+
+To test: open an approved community you administer, change its description and
+appearance, save, then refresh the community page and Explore. A conflicting name
+should show an error and keep your input. Member/non-member and direct API access
+rules still need testing against Supabase before launch.

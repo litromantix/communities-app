@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getCategories, getCommunity, getMyRole } from "@/lib/communities";
+import { getCurrentProfile } from "@/lib/profile";
+import CommunityForm from "@/app/components/CommunityForm";
+
+export const metadata: Metadata = { title: "Community settings ? Bilkent Comms" };
+
+export default async function CommunitySettingsPage({ params }: PageProps<"/communities/[id]/settings">) {
+  const { id } = await params;
+  const profile = await getCurrentProfile();
+  if (!profile) redirect(`/login?next=${encodeURIComponent(`/communities/${id}/settings`)}`);
+  const [community, role] = await Promise.all([getCommunity(id), getMyRole(id, profile.id)]);
+  if (!community || community.status !== "approved" || role !== "admin") notFound();
+  const categories = await getCategories();
+
+  return (
+    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <Link href={`/communities/${id}`} className="text-sm font-medium text-slate-500 hover:text-indigo-600">? Back to community</Link>
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+        <header className="min-w-0 lg:sticky lg:top-28">
+          <span className="text-xs font-semibold uppercase tracking-widest text-indigo-600">Community settings</span>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight">Make it yours</h1>
+          <p className="mt-3 break-words font-medium text-slate-700">{community.name}</p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-500">Keep your community?s details up to date so students know what to expect. Preview its appearance as you edit.</p>
+          <div className="mt-6 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 text-sm leading-relaxed text-indigo-900">Changes go live as soon as you save. Community approval and admin access are managed separately.</div>
+          <Link href={`/communities/${id}`} className="mt-6 inline-flex rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Return without saving</Link>
+        </header>
+        <div className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-8">
+          <CommunityForm categories={categories} community={community} />
+        </div>
+      </div>
+    </main>
+  );
+}

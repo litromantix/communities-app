@@ -105,7 +105,12 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
             </div>
           </div>
 
-          {isApproved && <MembershipButton communityId={community.id} role={myRole} />}
+          {isApproved && (
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-end">
+              <MembershipButton communityId={community.id} role={myRole} />
+              {myRole === "admin" && <Link href={`/communities/${community.id}/settings`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-700">Community settings</Link>}
+            </div>
+          )}
         </div>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

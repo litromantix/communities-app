@@ -4,38 +4,24 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/profile";
-import { COMMUNITY_COLORS, MAX_TAGS, parseTags } from "@/lib/communities/shared";
+import { readCommunityValues, validateCommunity, parseTags, type CommunityValues } from "@/lib/communities/shared";
 
-export type CreateCommunityState = {
+export type CommunityFormState = {
   error?: string;
-  values?: Record<string, string>;
+  saved?: boolean;
+  values?: CommunityValues;
 };
+export type CreateCommunityState = CommunityFormState;
 
 export async function createCommunity(
   _prev: CreateCommunityState,
   formData: FormData,
 ): Promise<CreateCommunityState> {
-  const values = {
-    name: String(formData.get("name") ?? "").trim(),
-    description: String(formData.get("description") ?? "").trim(),
-    category: String(formData.get("category") ?? ""),
-    tags: String(formData.get("tags") ?? ""),
-    icon: String(formData.get("icon") ?? "").trim(),
-    color: String(formData.get("color") ?? ""),
-  };
+  const values = readCommunityValues(formData);
   const fail = (error: string) => ({ error, values });
-
-  if (values.name.length < 3 || values.name.length > 60) {
-    return fail("Name must be between 3 and 60 characters.");
-  }
-  if (values.description.length < 10 || values.description.length > 1000) {
-    return fail("Description must be between 10 and 1000 characters.");
-  }
-  if (!values.category) return fail("Please choose a category.");
+  const validationError = validateCommunity(values);
+  if (validationError) return fail(validationError);
   const tags = parseTags(values.tags);
-  if (tags.length > MAX_TAGS) return fail(`Use at most ${MAX_TAGS} tags.`);
-  if (!values.icon || values.icon.length > 16) return fail("Please pick an emoji icon.");
-  if (!(values.color in COMMUNITY_COLORS)) return fail("Please pick a colour.");
 
   const profile = await getCurrentProfile();
   if (!profile) return fail("You're signed out. Please log in again.");
@@ -82,4 +68,43 @@ export async function reviewCommunity(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+}
+
+
+export async function updateCommunity(
+  communityId: string,
+  _previous: CommunityFormState,
+  formData: FormData,
+): Promise<CommunityFormState> {
+  const values = readCommunityValues(formData);
+  const fail = (error: string) => ({ error, values });
+  const validationError = validateCommunity(values);
+  if (validationError) return fail(validationError);
+  const profile = await getCurrentProfile();
+  if (!profile) return fail("You're signed out. Please log in again.");
+
+  const supabase = await createClient();
+  // The explicit field list and column grants protect status, ownership,
+  // university, member counts, and review fields. RLS rechecks admin membership.
+  const { data, error } = await supabase.from("communities")
+    .update({ name: values.name, description: values.description, category: values.category,
+      tags: parseTags(values.tags), icon: values.icon, color: values.color })
+    .eq("id", communityId)
+    .eq("status", "approved")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    if (error.code === "23505") return fail("A community with this name already exists.");
+    if (error.code === "23503") return fail("Please choose a valid category.");
+    return fail("Couldn't save your changes. Check your admin access and try again.");
+  }
+  if (!data) return fail("Community not found, or you no longer have permission to edit it.");
+
+  revalidatePath("/");
+  revalidatePath("/communities");
+  revalidatePath(`/communities/${communityId}`);
+  revalidatePath(`/communities/${communityId}/settings`);
+  revalidatePath("/profile");
+  return { saved: true, values };
 }

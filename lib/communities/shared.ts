@@ -55,3 +55,37 @@ export type Member = {
   joined_at: string;
   profile: { id: string; full_name: string; department: string | null } | null;
 };
+
+
+export type CommunityValues = {
+  name: string;
+  description: string;
+  category: string;
+  tags: string;
+  icon: string;
+  color: string;
+};
+
+export function readCommunityValues(formData: FormData): CommunityValues {
+  return {
+    name: String(formData.get("name") ?? "").trim(),
+    description: String(formData.get("description") ?? "").trim(),
+    category: String(formData.get("category") ?? ""),
+    tags: String(formData.get("tags") ?? ""),
+    icon: String(formData.get("icon") ?? "").trim(),
+    color: String(formData.get("color") ?? ""),
+  };
+}
+
+export function validateCommunity(values: CommunityValues): string | null {
+  if (values.name.length < 3 || values.name.length > 60) return "Name must be between 3 and 60 characters.";
+  if (values.description.length < 10 || values.description.length > 1000) return "Description must be between 10 and 1000 characters.";
+  if (!values.category) return "Please choose a category.";
+  if (values.tags.split(",").some((tag) => tag.trim().replace(/\s+/g, " ").length > 24)) return "Each tag must be 24 characters or fewer.";
+  if (parseTags(values.tags).length > MAX_TAGS) return `Use at most ${MAX_TAGS} tags.`;
+  if (!values.icon || values.icon.length > 16) return "Please pick an emoji icon.";
+  // Checking own properties prevents inherited names such as 'constructor'
+  // from passing validation as colour choices.
+  if (!Object.hasOwn(COMMUNITY_COLORS, values.color)) return "Please pick a colour.";
+  return null;
+}

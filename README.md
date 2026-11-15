@@ -102,3 +102,31 @@ To test: open an approved community you administer, change its description and
 appearance, save, then refresh the community page and Explore. A conflicting name
 should show an error and keep your input. Member/non-member and direct API access
 rules still need testing against Supabase before launch.
+
+
+## Admin ownership transfer
+
+Run `0008_admin_transfer.sql` once after `0007`. Open **Community settings** and
+use **Transfer admin role** to choose an existing regular member. Review the
+recipient, check the acknowledgement, then confirm. The database atomically
+promotes the recipient and demotes the current admin. The former admin returns
+to the community page as a member and can leave using the existing Leave button.
+The creator record, membership dates, and member count remain unchanged.
+
+Transfers require a signed-in current community admin, an approved community,
+and an existing regular member as recipient. The recipient is rechecked under
+row locks. No direct role updates or removal of other members are granted.
+Platform-admin status alone does not permit a transfer. Unilateral member
+removal is intentionally excluded; community voting rules remain future work.
+
+Run `node --test tests/*.test.mjs` for the server-action tests. Optional database
+regressions are in `supabase/tests/admin_transfer.sql`; run them as postgres in a
+TEST Supabase project after applying the migrations. They use temporary fixtures
+inside a rolled-back transaction. Database regressions and concurrent-session
+checks have not been run by the local test suite.
+
+Full handover testing requires another existing member: confirm transfer,
+verify the new admin sees admin controls, verify the former admin loses those
+controls and can leave, and confirm ordinary members cannot transfer or remove
+other members. Until a second member joins, the settings page shows why the
+handover controls are unavailable.

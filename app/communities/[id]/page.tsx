@@ -35,8 +35,9 @@ const STATUS_BANNERS = {
   },
 };
 
-export default async function CommunityPage({ params }: PageProps<"/communities/[id]">) {
+export default async function CommunityPage({ params, searchParams }: PageProps<"/communities/[id]">) {
   const { id } = await params;
+  const query = await searchParams;
   const [community, categories, profile] = await Promise.all([
     getCommunity(id),
     getCategories(),
@@ -67,6 +68,10 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
         <div className="relative -mt-10 flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-md ring-4 ring-white">
           {community.icon}
         </div>
+
+        {query.adminTransferred === "1" && myRole === "member" && (
+          <p role="status" className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Admin role transferred. You are now a regular member and can leave the community if you choose.</p>
+        )}
 
         {banner && (
           <div className={`mt-6 rounded-2xl border px-4 py-3 text-sm ${banner.className}`}>

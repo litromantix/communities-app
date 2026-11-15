@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Category, Community, CommunityRole, Member } from "./shared";
+import type { Category, Community, CommunityRole, Member, AdminTransferCandidate } from "./shared";
 
 // Data access for communities (server only). Shared types and helpers that
 // client components can also use live in ./shared.
@@ -125,4 +125,26 @@ export async function getJoinedCommunities(userId: string): Promise<Community[]>
     .eq("community.status", "approved")
     .order("joined_at", { ascending: false });
   return (data ?? []).map((row) => row.community as unknown as Community);
+}
+
+export async function getAdminTransferCandidates(communityId: string): Promise<{
+  candidates: AdminTransferCandidate[];
+  error?: string;
+}> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("community_members")
+    .select("user_id, profile:profiles(full_name, department)")
+    .eq("community_id", communityId)
+    .eq("role", "member")
+    .order("joined_at")
+    .overrideTypes<Array<{
+      user_id: string;
+      profile: { full_name: string; department: string | null } | null;
+    }>, { merge: false }>();
+  if (error) return { candidates: [], error: "Couldn't load eligible members. Refresh before transferring admin access." };
+  return {
+    candidates: (data ?? []).flatMap((row) => row.profile
+      ? [{ id: row.user_id, full_name: row.profile.full_name, department: row.profile.department }]
+      : []),
+  };
 }

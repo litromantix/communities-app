@@ -50,6 +50,12 @@ export function parseTags(input: string) {
 
 export type CommunityRole = "admin" | "member";
 
+export type AdminTransferCandidate = {
+  id: string;
+  full_name: string;
+  department: string | null;
+};
+
 export type Member = {
   role: CommunityRole;
   joined_at: string;

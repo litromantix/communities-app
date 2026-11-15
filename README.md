@@ -50,8 +50,14 @@ Platform-admin access alone doesn't grant publishing or reading rights.
 
 To test with your existing account, open a community you created and had approved,
 publish a welcome announcement, and refresh to confirm it persists. Pending,
-rejected, and suspended communities have no announcement feed. Editing and
-deleting announcements are not included yet.
+rejected, and suspended communities have no announcement feed.
+
+Run `0005_manage_announcements.sql` once after `0004` to enable editing and deletion.
+Any current community admin can edit an announcement's title and message, or delete
+it after confirmation. Edits keep the original author and publication date and show
+an "edited" label. Members and platform admins without community-admin membership
+cannot edit or delete. To test, edit an existing announcement, refresh to confirm
+it persists, cancel a deletion to check it is retained, then confirm deletion.
 
 Run the server-action checks with `node --test tests/announcements.test.mjs`.
 Database permissions and the member-only reading flow still need testing against

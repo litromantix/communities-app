@@ -1,6 +1,7 @@
 import { getAnnouncements, ANNOUNCEMENT_FEED_LIMIT } from "@/lib/announcements";
 import type { CommunityRole } from "@/lib/communities/shared";
 import AnnouncementForm from "./AnnouncementForm";
+import AnnouncementControls from "./AnnouncementControls";
 
 export default async function Announcements({ communityId, role }: {
   communityId: string;
@@ -41,9 +42,11 @@ export default async function Announcements({ communityId, role }: {
                     <time dateTime={announcement.created_at}>
                       {new Date(announcement.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" })}
                     </time>
+                    {announcement.updated_at && <span title={`Edited ${new Date(announcement.updated_at).toLocaleString("en-GB", { timeZone: "Europe/Istanbul" })}`}>(edited)</span>}
                   </div>
                   <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight">{announcement.title}</h3>
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{announcement.body}</p>
+                  {role === "admin" && <AnnouncementControls communityId={communityId} announcement={{ id: announcement.id, title: announcement.title, body: announcement.body }} />}
                 </article>
               ))}
               {announcements.length === ANNOUNCEMENT_FEED_LIMIT && (

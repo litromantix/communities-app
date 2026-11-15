@@ -11,7 +11,7 @@ export async function getAnnouncements(communityId: string): Promise<{
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("community_announcements")
-    .select("id, title, body, created_at, author:profiles!community_announcements_author_id_fkey(full_name)")
+    .select("id, title, body, created_at, updated_at, author:profiles!community_announcements_author_id_fkey(full_name)")
     .eq("community_id", communityId)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })

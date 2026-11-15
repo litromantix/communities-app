@@ -6,6 +6,7 @@ export type Announcement = {
   title: string;
   body: string;
   created_at: string;
+  updated_at: string | null;
   author: { full_name: string } | null;
 };
 

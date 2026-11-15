@@ -62,3 +62,23 @@ it persists, cancel a deletion to check it is retained, then confirm deletion.
 Run the server-action checks with `node --test tests/announcements.test.mjs`.
 Database permissions and the member-only reading flow still need testing against
 Supabase after the migration is applied.
+
+
+## Community events
+
+Run `0006_events.sql` once after `0005`. Community admins can create and edit
+future events, or cancel them after confirmation. Events have a title,
+description, location, and a start date/time. All dates are entered and displayed
+in Istanbul time, regardless of the browser or server timezone.
+
+Members (including community admins) can RSVP and remove their own RSVP. Leaving
+a community automatically removes its RSVPs. Cancelled events stay visible until
+their scheduled start time, but cannot be edited, reopened, or receive new RSVPs.
+The community page shows the next 20 events; past events are not shown.
+
+To test with your admin account: create a future event, RSVP, remove your RSVP,
+edit the event, refresh to confirm persistence, then cancel it. Test ordinary
+member and non-member permissions with a second account before launch.
+
+Run `node --test tests/*.test.mjs` for announcement and event server-action tests.
+Live database/RLS and signed-in browser checks require applying the migration.

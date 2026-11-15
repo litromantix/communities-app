@@ -11,6 +11,7 @@ import {
 import { getCurrentProfile } from "@/lib/profile";
 import MembershipButton from "./MembershipButton";
 import Announcements from "./Announcements";
+import Events from "./Events";
 
 export async function generateMetadata({
   params,
@@ -109,6 +110,7 @@ export default async function CommunityPage({ params }: PageProps<"/communities/
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-6">
+            {isApproved && <Events communityId={community.id} role={myRole} />}
             {isApproved && <Announcements communityId={community.id} role={myRole} />}
             <section className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">About</h2>

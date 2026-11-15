@@ -130,3 +130,58 @@ verify the new admin sees admin controls, verify the former admin loses those
 controls and can leave, and confirm ordinary members cannot transfer or remove
 other members. Until a second member joins, the settings page shows why the
 handover controls are unavailable.
+
+
+## Community removal votes and admin review
+
+Run `0009_removal_votes.sql` once after `0008`. Current members see **Community
+votes** on the community page. Any member can propose removal of another member
+with a reason (20-1,000 characters), including a community admin. The affected
+member can publish a response but cannot vote on their own case.
+
+Rules implemented:
+
+- Voting lasts 72 hours. More than half of ALL eligible voters must support
+  removal; non-participation does not lower the threshold. At least two eligible
+  voters (three total community members) are required to open a proposal.
+- Eligibility and the denominator are snapshotted at creation. New members and
+  members who leave/rejoin cannot cast ballots in that proposal. Existing ballots
+  remain in the fixed electorate. Voters can change their choice until closure.
+- Individual ballots are private, including from community and platform admins
+  using the app. Only the caller's own choice is returned. Totals appear after
+  the deadline. No client has direct access to ballot or electorate tables.
+- One active proposal per affected member per community. A rejected proposal or
+  a platform decision to keep someone starts a seven-day proposal cooldown.
+- A regular-member majority removes membership and its RSVPs. Removed members
+  cannot rejoin that community for seven days.
+- A target who was an admin when proposed OR is an admin at execution is NEVER
+  removed automatically. A request appears under **Platform moderation** and a
+  badge appears in the platform admin navigation. This is an in-app notification,
+  with counts checked every minute while the tab is visible and when returning to
+  the tab; no email or external message is sent.
+- Platform admins can keep the member or remove them with a public review note.
+  Removing a current admin requires selecting an existing regular member as
+  replacement in the same transaction. Community admins cannot override votes.
+- Old proposals cannot remove a different membership after the target leaves and
+  rejoins. Suspended communities cannot execute removals until restored.
+
+If `pg_cron` is already enabled, the migration schedules finalization every five
+minutes. Otherwise members can select **Finalize vote** after the deadline, and
+platform admins can review qualifying expired admin votes directly. To enable
+background processing later, enable Supabase Cron, then run once:
+
+```sql
+select cron.schedule('finalize-community-removal-votes', '*/5 * * * *',
+  'select public.finalize_due_removal_votes();');
+```
+
+See [Supabase Cron setup](https://supabase.com/docs/guides/cron/quickstart).
+Do not rerun the migration to enable Cron. Platform review is always a manual
+human decision, even when vote finalization runs in the background.
+
+`node --test tests/*.test.mjs` includes real isolated PostgreSQL tests using
+PGlite. They apply all migrations to a simulated Supabase Auth environment and
+exercise privacy, eligibility, majority outcomes, admin review, role replacement,
+leave/rejoin safety, and RPC access controls. They do not contact the live project.
+Live Supabase, concurrent-session races, the installed Cron extension, and
+multi-account browser behavior still need verification before launch.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { reviewCommunity } from "@/app/actions/communities";
+import RemovalReviews from "./RemovalReviews";
 import { EmptyState } from "@/app/components/CommunityCard";
 import { getCategories, getPendingCommunities, gradientFor } from "@/lib/communities";
 import { getCurrentProfile } from "@/lib/profile";
@@ -22,13 +23,14 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
       <span className="inline-flex rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">Platform admin</span>
-      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Community requests</h1>
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Platform moderation</h1>
       <p className="mt-1 text-slate-500">
         {pending.length} waiting for review. Approved communities become visible to
         everyone, and the creator becomes their community admin.
       </p>
 
       <div className="mt-8 space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight">Community requests</h2>
         {pending.length === 0 && <EmptyState title="All caught up">No pending requests.</EmptyState>}
 
         {pending.map((c) => (
@@ -96,6 +98,7 @@ export default async function AdminPage() {
           </article>
         ))}
       </div>
+      <RemovalReviews />
     </main>
   );
 }

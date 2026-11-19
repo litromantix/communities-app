@@ -6,6 +6,7 @@ import { isAuthPage, isPublicPath } from "@/lib/auth/routes";
 // from pages that require an account.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const authHeaders: Record<string, string> = {};
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -26,6 +27,7 @@ export async function updateSession(request: NextRequest) {
           Object.entries(headers ?? {}).forEach(([key, value]) =>
             response.headers.set(key, value),
           );
+          Object.assign(authHeaders, headers ?? {});
         },
       },
     },
@@ -36,17 +38,24 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
 
+  function redirectWithSession(url: URL) {
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    Object.entries(authHeaders).forEach(([key, value]) => redirect.headers.set(key, value));
+    return redirect;
+  }
+
   if (!signedIn && !isPublicPath(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
+    return redirectWithSession(url);
   }
 
   // Signed-in users have no reason to see the login or signup forms.
   if (signedIn && isAuthPage(request.nextUrl.pathname)) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return redirectWithSession(new URL("/", request.url));
   }
 
   return response;

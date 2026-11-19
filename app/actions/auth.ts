@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/routes";
+import { authSiteOrigin, MIN_PASSWORD_LENGTH } from "@/lib/auth/recovery";
 
 export type AuthFormState = {
   error?: string;
@@ -12,8 +13,6 @@ export type AuthFormState = {
   // Echoed back so the form keeps what the user typed after an error.
   values?: { fullName?: string; email?: string };
 };
-
-const MIN_PASSWORD_LENGTH = 8;
 
 export async function signup(
   _prev: AuthFormState,
@@ -51,7 +50,8 @@ export async function signup(
     };
   }
 
-  const origin = (await headers()).get("origin");
+  const origin = authSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, (await headers()).get("origin"), process.env.NODE_ENV === "production");
+  if (!origin) return { error: "Email links aren't configured yet. Please contact the platform administrator.", values };
   const { error } = await supabase.auth.signUp({
     email,
     password,

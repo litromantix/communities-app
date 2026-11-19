@@ -9,6 +9,7 @@ A community platform for Bilkent University students. Built with Next.js and Sup
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
 3. Set up Supabase (below).
 4. `npm run dev` and open http://localhost:3000
@@ -185,3 +186,58 @@ exercise privacy, eligibility, majority outcomes, admin review, role replacement
 leave/rejoin safety, and RPC access controls. They do not contact the live project.
 Live Supabase, concurrent-session races, the installed Cron extension, and
 multi-account browser behavior still need verification before launch.
+
+
+## Password reset and verification recovery
+
+No database migration is needed for these flows. Login now links to
+`/forgot-password` and `/resend-verification`. Recovery links lead to
+`/reset-password`, which validates the user's session with Supabase Auth before
+allowing a password update. Signed-in users can also use that page to change
+their password. Successful changes return to Profile with a confirmation; the
+current session stays signed in. Log out to test signing in with the new password.
+
+Configure the email destinations before testing:
+
+1. Set `NEXT_PUBLIC_SITE_URL` in `.env.local` to `http://localhost:3000`. In
+   production it is required and must be your HTTPS site origin. Restart the app
+   after changing it. Without an explicit value, development accepts only the
+   localhost/loopback request origin; production never trusts an incoming Origin.
+2. In Supabase Auth URL Configuration, use the matching **Site URL** and allow
+   the callback URLs `/auth/confirm` and `/auth/confirm?type=recovery`. The existing
+   `http://localhost:3000/**` redirect rule covers local development. Configure
+   the corresponding production callback URLs when deploying.
+3. Keep the existing Confirm signup template documented above. For reliable
+   cross-device password recovery, set the **Reset Password** email template to:
+
+   ```html
+   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery">Reset password</a>
+   ```
+
+   Default PKCE email links are also supported, but must be opened in the browser
+   that requested the email. The token-hash template supports another browser or
+   device. These flows require working SMTP and the provider's auth rate limits
+   still apply. The UI adds a one-minute cooldown after a successful request;
+   Supabase enforces the actual sending limits.
+
+Email request results do not reveal whether an account exists or is already
+verified. Expired/used links lead to the appropriate email-request page. The
+callback accepts only signup/email/recovery OTP types, strips token-bearing
+parameters from its redirect, prevents external next-page redirects, and sends
+no-store/no-referrer headers. Passwords are never included in returned form state.
+
+Manual checks with your existing account:
+
+- Request a reset email, open its latest link, submit matching new passwords,
+  then log out and log back in with the new password.
+- Reuse an expired/consumed link and confirm you can request another email.
+- Try weak/mismatched passwords and an expired session; no update should occur.
+- Request verification for an unverified account; a verified account gets the
+  same neutral request acknowledgement. An unverified flow needs an unverified
+  test account to verify fully.
+
+Run `node --test tests/*.test.mjs` for automated validation. Auth APIs and emails
+are mocked in recovery tests; live SMTP delivery, Supabase template settings,
+actual link consumption, and multi-device behavior still require manual checks.
+See [Supabase password recovery](https://supabase.com/docs/guides/auth/passwords)
+for the underlying Auth flow.

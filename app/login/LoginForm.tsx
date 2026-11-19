@@ -36,6 +36,10 @@ export default function LoginForm({
         required
       />
       <FormError message={state.error} />
+      <div className="flex flex-wrap justify-between gap-3 text-sm">
+        <Link href="/forgot-password" className="font-medium text-indigo-600 hover:underline">Forgot password?</Link>
+        <Link href="/resend-verification" className="font-medium text-indigo-600 hover:underline">Resend verification</Link>
+      </div>
       <SubmitButton pending={pending}>Log in</SubmitButton>
       <p className="text-center text-sm text-slate-500">
         New here?{" "}

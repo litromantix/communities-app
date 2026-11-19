@@ -19,7 +19,8 @@ const STATUS_STYLES: Record<CommunityStatus, string> = {
   suspended: "bg-slate-100 text-slate-600",
 };
 
-export default async function ProfilePage() {
+export default async function ProfilePage({ searchParams }: PageProps<"/profile">) {
+  const query = await searchParams;
   const profile = await getCurrentProfile();
   if (!profile) redirect("/login?next=/profile");
 
@@ -30,6 +31,7 @@ export default async function ProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      {query.passwordUpdated === "1" && <p role="status" className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Password updated. Use your new password the next time you log in.</p>}
       <header>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Your profile</h1>
         <p className="mt-1 text-slate-500">

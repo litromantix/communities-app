@@ -21,6 +21,8 @@ export default function SignupForm() {
         <p className="text-slate-500">
           Can&apos;t find it? Check your spam or junk folder.
         </p>
+        <p><Link href="/resend-verification" className="font-medium text-indigo-600 hover:underline">Request another verification link</Link></p>
+        <p><Link href="/login" className="font-medium text-indigo-600 hover:underline">Back to log in</Link></p>
       </div>
     );
   }

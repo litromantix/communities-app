@@ -2,6 +2,21 @@
 
 A community platform for Bilkent University students. Built with Next.js and Supabase.
 
+## Validation and launch status
+
+Run `npm test`, `npm run lint`, and `npm run build` before pushing changes.
+For browser checks, run `npx playwright install chromium` once, then
+`npm run test:browser` after building. To use an installed Chrome instead,
+set `PLAYWRIGHT_CHANNEL=chrome` in your shell before running the browser tests.
+Browser checks use a local production server on port 3210 and isolated profiles;
+they do not send emails or sign in to real accounts.
+
+See [launch readiness](docs/launch-readiness.md) for the latest review and remaining checks.
+
+Run `0011_email_change_guard.sql` once after `0010` on existing databases.
+It prevents Auth email changes from moving an account outside its original
+university domains; Bilkent addresses and subdomains remain supported.
+
 ## Local setup
 
 1. `npm install`

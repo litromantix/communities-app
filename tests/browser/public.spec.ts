@@ -1,0 +1,56 @@
+import { expect, test } from "@playwright/test";
+
+for (const path of ["/", "/login", "/signup", "/forgot-password", "/resend-verification", "/reset-password"]) {
+  test(`${path} has a usable public layout`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("We couldn't load");
+    await expect(page.getByRole("link", { name: "Bilkent Comms home" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("keyboard users can skip navigation", async ({ page }) => {
+  await page.goto("/login");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+});
+
+test("signed-out members are sent to login with a return destination", async ({ page }) => {
+  await page.goto("/communities");
+  await expect(page).toHaveURL(/\/login\?next=/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+});
+
+test("missing pages offer a way home", async ({ page }) => {
+  await page.goto("/auth/page-that-does-not-exist");
+  await expect(page.getByRole("heading", { name: "We couldn't find this page" })).toBeVisible();
+  await page.getByRole("link", { name: "Go home", exact: true }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("small phones keep navigation and account fields within the viewport", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const path of ["/", "/signup"]) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath(path === "/" ? "home-320.png" : "signup-320.png"), fullPage: true });
+  }
+});
+
+test("invalid email stays in the form without sending a request", async ({ page }) => {
+  await page.goto("/forgot-password");
+  let submissions = 0;
+  page.on("request", request => { if (request.method() === "POST") submissions++; });
+  const email = page.getByLabel("Bilkent email");
+  await email.fill("invalid-address");
+  await page.locator("form button[type=submit]").click();
+  expect(await email.evaluate((element: HTMLInputElement) => element.validity.typeMismatch)).toBe(true);
+  expect(submissions).toBe(0);
+});

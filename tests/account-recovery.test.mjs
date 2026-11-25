@@ -152,3 +152,15 @@ test("existing login cannot redirect through a backslash to another site",async(
   await assert.rejects(actions.login({},form({email:"a@ug.bilkent.edu.tr",password:"valid-password",next:"/%5cevil.test"})),/redirect/);
   assert.deepEqual(redirects,["/"]);
 });
+
+
+test("explicit local production-build origins work without allowing deployed HTTP sites",()=>{
+  for(const origin of ["http://localhost:3000","http://127.0.0.1:3100","http://[::1]:3000"])assert.equal(recovery.authSiteOrigin(origin,"https://untrusted.example",true),origin);
+  for(const origin of ["http://comms.example","http://localhost.evil.test","http://192.168.1.5:3000"])assert.equal(recovery.authSiteOrigin(origin,null,true),null);
+  assert.equal(recovery.authSiteOrigin(undefined,"http://localhost:3000",true),null);
+});
+test("a configured local production build can request recovery emails",async()=>{
+  const s=setup({configured:"http://localhost:3000",production:true,origin:"http://localhost:3000"});
+  assert.equal((await s.requestPasswordReset({},form({email:"a@ug.bilkent.edu.tr"}))).sent,true);
+  assert.equal(s.calls[0].args[1].redirectTo,"http://localhost:3000/auth/confirm?type=recovery");
+});

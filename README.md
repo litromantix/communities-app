@@ -5,7 +5,7 @@ A community platform for Bilkent University students. Built with Next.js and Sup
 ## Local setup
 
 1. `npm install`
-2. Create `.env.local` in this folder:
+2. Copy `.env.example` to `.env.local` in this folder and fill in your Supabase settings. If `.env.local` already exists, keep its keys and add any missing settings:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable key>
@@ -200,8 +200,10 @@ current session stays signed in. Log out to test signing in with the new passwor
 Configure the email destinations before testing:
 
 1. Set `NEXT_PUBLIC_SITE_URL` in `.env.local` to `http://localhost:3000`. In
-   production it is required and must be your HTTPS site origin. Restart the app
-   after changing it. Without an explicit value, development accepts only the
+   production hosting it is required and must be your HTTPS site origin. Local
+   `npm run start` also supports an explicitly configured HTTP loopback URL.
+   Restart the app after changing it (`npm run dev`, or rebuild before using
+   `npm run start`). Without an explicit value, development accepts only the
    localhost/loopback request origin; production never trusts an incoming Origin.
 2. In Supabase Auth URL Configuration, use the matching **Site URL** and allow
    the callback URLs `/auth/confirm` and `/auth/confirm?type=recovery`. The existing

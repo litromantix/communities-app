@@ -10,8 +10,11 @@ export function authSiteOrigin(configured: string | undefined, requestOrigin: st
   try {
     const url = new URL(configured || requestOrigin || "");
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) return null;
-    if (configured) return production && url.protocol !== "https:" ? null : url.origin;
-    if (!production && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) return url.origin;
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    // `next start` is also used locally. Explicit loopback URLs do not need
+    // HTTPS, but deployed HTTP origins and missing production config are denied.
+    if (configured) return production && url.protocol !== "https:" && !loopback ? null : url.origin;
+    if (!production && loopback) return url.origin;
   } catch { /* Missing or invalid deployment configuration. */ }
   return null;
 }

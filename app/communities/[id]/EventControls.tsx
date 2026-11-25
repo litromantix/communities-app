@@ -26,7 +26,7 @@ function EventForm({ communityId, event, onSaved, onCancel }: {
       <fieldset disabled={pending} className="min-w-0 space-y-4 disabled:opacity-60">
         <Field label="Event title" name="title" minLength={3} maxLength={120} required autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Friday board game night" />
         <label className="block"><span className="text-sm font-medium text-slate-700">Description</span>
-          <textarea name="description" rows={4} maxLength={3000} required value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} placeholder="What?s planned? What should members bring?" />
+          <textarea name="description" rows={4} maxLength={3000} required value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} placeholder="What's planned? What should members bring?" />
         </label>
         <Field label="Location" name="location" maxLength={200} required value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Building, room, or online meeting link" />
         <Field label="Date and time (Istanbul)" name="startsAt" type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} aria-describedby={timeHelp} />
@@ -75,7 +75,7 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
   return (
     <article className={`min-w-0 rounded-2xl border p-4 sm:p-5 ${cancelled ? "border-slate-200 bg-slate-50" : "border-indigo-100 bg-white"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <time dateTime={event.starts_at} className="text-sm font-semibold text-indigo-700">{dateText} ? Istanbul</time>
+        <time dateTime={event.starts_at} className="text-sm font-semibold text-indigo-700">{dateText} - Istanbul</time>
         {cancelled && <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">Cancelled</span>}
       </div>
       <h3 className="mt-3 text-lg font-semibold tracking-tight">{event.title}</h3>
@@ -107,7 +107,7 @@ function RsvpControl({ event }: { event: CommunityEvent }) {
   return (
     <form action={action} className="flex flex-col items-start gap-2">
       <button type="submit" disabled={pending} aria-label={`${event.is_going ? "Remove RSVP for" : "RSVP to"} ${event.title}`} className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${event.is_going ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
-        {pending ? "Updating?" : event.is_going ? "Going ? Remove RSVP" : "I?m going"}
+        {pending ? "Updating..." : event.is_going ? "Going - Remove RSVP" : "I am going"}
       </button>
       <FormError message={state.error} />
     </form>
@@ -124,7 +124,7 @@ function CancelEvent({ event, onCancel }: { event: CommunityEvent; onCancel: () 
       <FormError message={state.error} />
       <div className="flex flex-wrap gap-3">
         <button type="button" autoFocus disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium disabled:opacity-50">Keep event</button>
-        <button type="submit" disabled={pending} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{pending ? "Cancelling?" : "Confirm cancellation"}</button>
+        <button type="submit" disabled={pending} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50">{pending ? "Cancelling..." : "Confirm cancellation"}</button>
       </div>
     </form>
   );

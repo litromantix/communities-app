@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { reviewCommunity } from "@/app/actions/communities";
+import CommunityReviewForm from "./CommunityReviewForm";
 import CommunityModeration from "./CommunityModeration";
 import RemovalReviews from "./RemovalReviews";
 import { EmptyState } from "@/app/components/CommunityCard";
@@ -66,37 +66,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </div>
             </div>
 
-            <form
-              action={reviewCommunity}
-              className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row"
-            >
-              <input type="hidden" name="communityId" value={c.id} />
-              <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
-                Review note <span className="font-normal text-slate-500">(optional)</span>
-                <input
-                  name="reason"
-                  placeholder="Reason (shown to the creator if rejected)"
-                  maxLength={300}
-                  className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15"
-                />
-              </label>
-              <div className="flex items-end gap-2">
-                <button
-                  name="decision"
-                  value="reject"
-                  className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                >
-                  Reject
-                </button>
-                <button
-                  name="decision"
-                  value="approve"
-                  className="rounded-xl bg-emerald-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-700"
-                >
-                  Approve
-                </button>
-              </div>
-            </form>
+            <CommunityReviewForm communityId={c.id} />
           </article>
         ))}
       </div>

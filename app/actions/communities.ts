@@ -52,22 +52,27 @@ export async function createCommunity(
   redirect(`/communities/${data.id}`);
 }
 
-export async function reviewCommunity(formData: FormData) {
+export type CommunityReviewState = { error?: string; saved?: boolean };
+
+export async function reviewCommunity(_previous: CommunityReviewState, formData: FormData): Promise<CommunityReviewState> {
   const communityId = String(formData.get("communityId") ?? "");
-  const approve = formData.get("decision") === "approve";
-  const reason = String(formData.get("reason") ?? "");
-
-  // The database function re-checks that the caller is a platform admin.
+  const decision = String(formData.get("decision") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(communityId)
+    || !["approve", "reject"].includes(decision) || reason.length > 300) {
+    return { error: "Choose a valid request and review decision. Notes must be 300 characters or fewer." };
+  }
+  const profile = await getCurrentProfile();
+  if (!profile?.is_platform_admin) return { error: "Only platform admins can review community requests." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("review_community", {
-    community_id: communityId,
-    approve,
-    reason,
-  });
-  if (error) throw new Error(error.message);
-
+  const { error } = await supabase.rpc("review_community", { community_id: communityId, approve: decision === "approve", reason });
+  if (error) return { error: "Couldn't review this request. It may already have been reviewed or your access changed. Refresh before trying again." };
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/communities");
+  revalidatePath(`/communities/${communityId}`);
+  revalidatePath("/profile");
+  return { saved: true };
 }
 
 

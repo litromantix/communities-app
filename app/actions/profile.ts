@@ -23,16 +23,18 @@ export async function updateProfile(
   const userId = data?.claims.sub;
   if (!userId) return { error: "You're signed out. Please log in again." };
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("profiles")
     .update({
       full_name: fullName,
       department: department || null,
       bio: bio || null,
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
 
-  if (error) return { error: "Couldn't save your profile. Please try again." };
+  if (error || !updated) return { error: "Couldn't save your profile. Please try again." };
 
   revalidatePath("/", "layout");
   return { saved: true };

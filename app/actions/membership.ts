@@ -24,6 +24,8 @@ export async function joinCommunity(
 
   revalidatePath(`/communities/${communityId}`);
   revalidatePath("/profile");
+  revalidatePath("/");
+  revalidatePath("/communities");
   return {};
 }
 
@@ -48,5 +50,7 @@ export async function leaveCommunity(
 
   revalidatePath(`/communities/${communityId}`);
   revalidatePath("/profile");
+  revalidatePath("/");
+  revalidatePath("/communities");
   return {};
 }

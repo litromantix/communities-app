@@ -5,35 +5,42 @@ import type { Category, Community, CommunityRole, Member, AdminTransferCandidate
 // client components can also use live in ./shared.
 export * from "./shared";
 
+function requireReadable(error: { code?: string } | null) {
+  if (error) throw new Error("Community information is temporarily unavailable. Please try again.");
+}
+
 export async function getCategories(): Promise<Category[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("categories")
     .select("slug, name, emoji")
     .order("sort_order");
+  requireReadable(error);
   return data ?? [];
 }
 
 export async function getPopularCommunities(limit = 6): Promise<Community[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("communities")
     .select("*")
     .eq("status", "approved")
     .order("member_count", { ascending: false })
     .order("created_at", { ascending: false })
     .limit(limit);
+  requireReadable(error);
   return data ?? [];
 }
 
 export async function getRecentCommunities(limit = 6): Promise<Community[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("communities")
     .select("*")
     .eq("status", "approved")
     .order("created_at", { ascending: false })
     .limit(limit);
+  requireReadable(error);
   return data ?? [];
 }
 
@@ -42,10 +49,11 @@ export async function searchCommunities(
   category: string | null,
 ): Promise<Community[]> {
   const supabase = await createClient();
-  const { data } = await supabase.rpc("search_communities", {
+  const { data, error } = await supabase.rpc("search_communities", {
     query,
     category_slug: category,
   });
+  requireReadable(error);
   return data ?? [];
 }
 
@@ -55,22 +63,25 @@ export type CommunityDetails = Community & {
 
 // Returns null if it doesn't exist or the viewer isn't allowed to see it.
 export async function getCommunity(id: string): Promise<CommunityDetails | null> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("communities")
     .select("*, creator:profiles!communities_created_by_fkey(id, full_name)")
     .eq("id", id)
     .maybeSingle();
+  requireReadable(error);
   return data as CommunityDetails | null;
 }
 
 export async function getMyCommunityRequests(userId: string): Promise<Community[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("communities")
     .select("*")
     .eq("created_by", userId)
     .order("created_at", { ascending: false });
+  requireReadable(error);
   return data ?? [];
 }
 
@@ -80,11 +91,12 @@ export type PendingCommunity = Community & {
 
 export async function getPendingCommunities(): Promise<PendingCommunity[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("communities")
     .select("*, creator:profiles!communities_created_by_fkey(full_name)")
     .eq("status", "pending")
     .order("created_at");
+  requireReadable(error);
   return (data as PendingCommunity[] | null) ?? [];
 }
 
@@ -94,36 +106,39 @@ export async function getMyRole(
   userId: string,
 ): Promise<CommunityRole | null> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("community_members")
     .select("role")
     .eq("community_id", communityId)
     .eq("user_id", userId)
     .maybeSingle();
+  requireReadable(error);
   return (data?.role as CommunityRole | undefined) ?? null;
 }
 
 // Admins first, then everyone else in the order they joined.
 export async function getMembers(communityId: string): Promise<Member[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("community_members")
     .select("role, joined_at, profile:profiles(id, full_name, department)")
     .eq("community_id", communityId)
     .order("role")
     .order("joined_at");
+  requireReadable(error);
   return (data as Member[] | null) ?? [];
 }
 
 // Approved and suspended communities the user belongs to.
 export async function getJoinedCommunities(userId: string): Promise<Community[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("community_members")
     .select("joined_at, community:communities!inner(*)")
     .eq("user_id", userId)
     .in("community.status", ["approved", "suspended"])
     .order("joined_at", { ascending: false });
+  requireReadable(error);
   return (data ?? []).map((row) => row.community as unknown as Community);
 }
 

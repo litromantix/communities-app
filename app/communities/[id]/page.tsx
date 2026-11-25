@@ -31,7 +31,7 @@ const STATUS_BANNERS = {
   },
   suspended: {
     className: "border-slate-300 bg-slate-100 text-slate-700",
-    text: "This community has been suspended by platform admins.",
+    text: "This community has been suspended by platform admins. Joining and community activity are paused. Memberships and content are preserved.",
   },
 };
 
@@ -79,6 +79,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
             {community.status === "rejected" && community.rejection_reason && (
               <> Reason: {community.rejection_reason}</>
             )}
+            {community.status === "suspended" && community.suspension_reason && <p className="mt-2 whitespace-pre-wrap break-words">Reason: {community.suspension_reason}</p>}
           </div>
         )}
 
@@ -110,11 +111,11 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
             </div>
           </div>
 
-          {isApproved && (
+          {(isApproved || (community.status === "suspended" && myRole)) && (
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-end">
               <MembershipButton communityId={community.id} role={myRole} />
-              {myRole && <Link href={`/communities/${community.id}/votes`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:text-indigo-700">Community votes</Link>}
-              {myRole === "admin" && <Link href={`/communities/${community.id}/settings`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-700">Community settings</Link>}
+              {isApproved && myRole && <Link href={`/communities/${community.id}/votes`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:text-indigo-700">Community votes</Link>}
+              {isApproved && myRole === "admin" && <Link href={`/communities/${community.id}/settings`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-700">Community settings</Link>}
             </div>
           )}
         </div>

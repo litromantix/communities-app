@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { reviewCommunity } from "@/app/actions/communities";
+import CommunityModeration from "./CommunityModeration";
 import RemovalReviews from "./RemovalReviews";
 import { EmptyState } from "@/app/components/CommunityCard";
 import { getCategories, getPendingCommunities, gradientFor } from "@/lib/communities";
@@ -9,11 +10,12 @@ import { getCurrentProfile } from "@/lib/profile";
 
 export const metadata: Metadata = { title: "Admin · Bilkent Comms" };
 
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const profile = await getCurrentProfile();
   // Hide the page entirely from non-admins. The database enforces this too.
   if (!profile?.is_platform_admin) notFound();
 
+  const params = await searchParams;
   const [pending, categories] = await Promise.all([
     getPendingCommunities(),
     getCategories(),
@@ -98,6 +100,7 @@ export default async function AdminPage() {
           </article>
         ))}
       </div>
+      <CommunityModeration params={params} />
       <RemovalReviews />
     </main>
   );

@@ -115,14 +115,14 @@ export async function getMembers(communityId: string): Promise<Member[]> {
   return (data as Member[] | null) ?? [];
 }
 
-// Approved communities the user belongs to.
+// Approved and suspended communities the user belongs to.
 export async function getJoinedCommunities(userId: string): Promise<Community[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("community_members")
     .select("joined_at, community:communities!inner(*)")
     .eq("user_id", userId)
-    .eq("community.status", "approved")
+    .in("community.status", ["approved", "suspended"])
     .order("joined_at", { ascending: false });
   return (data ?? []).map((row) => row.community as unknown as Community);
 }

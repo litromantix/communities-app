@@ -72,6 +72,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate font-medium">{c.name}</span>
+                        {c.status === "suspended" && <span className="block text-xs font-semibold text-red-700">Suspended</span>}
                         <span className="text-xs text-slate-500">
                           {c.member_count} {c.member_count === 1 ? "member" : "members"}
                         </span>

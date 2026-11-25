@@ -241,3 +241,41 @@ are mocked in recovery tests; live SMTP delivery, Supabase template settings,
 actual link consumption, and multi-device behavior still require manual checks.
 See [Supabase password recovery](https://supabase.com/docs/guides/auth/passwords)
 for the underlying Auth flow.
+
+
+## Suspending and restoring communities
+
+Run `0010_community_moderation.sql` once after `0009`. Platform admins have a
+**Manage communities** section at `/admin`, with name/status filters and pages
+of 20 communities. Open **Suspend community** or **Restore community**, provide
+a reason of 10-1,000 characters, and check the confirmation before submitting.
+
+Suspension hides the community from the homepage, Explore, and search. Joining,
+community settings, announcements, events, voting, and admin transfers require an
+approved community and are unavailable while suspended. Existing memberships,
+roles, announcements, events, approval metadata, and voting history are preserved.
+Regular members can still leave. Their memberships and RSVPs are removed normally.
+Community admins retain their role; suspension does not remove individual members.
+
+Existing members still see the suspended community in **Your communities** with a
+status label, and can open its notice and reason. Restoring makes the community
+visible and usable again. It does not reschedule events or extend vote deadlines;
+expired votes can be finalized after restoration. The latest suspension notice is
+cleared when restored, while the platform-only moderation history is retained.
+
+**View moderation history** opens the last 50 suspension/restoration actions,
+including the platform admin, reason, and timestamp. Clients cannot insert/edit
+that audit history or spoof suspension fields on new community requests. Pending
+or rejected requests cannot be restored to bypass the approval workflow. Repeated
+or stale actions fail without creating duplicate history entries.
+
+Test with your existing platform account: suspend your approved community, check
+that it disappears from discovery but remains marked as suspended in your profile,
+open its notice, then restore it and confirm discovery and its original content
+return. Check **View moderation history** for both actions. No additional student
+account is needed for this basic test.
+
+`node --test tests/*.test.mjs` includes isolated PostgreSQL moderation tests for
+platform-only access, hidden discovery, member visibility, paused activity,
+leave/restore behavior, content preservation, immutable history, and protected
+request fields. Live Supabase and browser behavior still need verification.

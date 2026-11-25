@@ -20,6 +20,8 @@ export type Community = {
   created_by: string;
   member_count: number;
   rejection_reason: string | null;
+  suspension_reason: string | null;
+  suspended_at: string | null;
   created_at: string;
 };
 

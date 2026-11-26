@@ -34,7 +34,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-slate-200/80 bg-white">
           <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <p className="text-slate-500"><span className="font-semibold text-slate-800">Bilkent Comms</span> · Find your people on campus.</p>
-            <Link href="/communities" className="font-medium text-indigo-600 hover:text-indigo-800">Explore communities <span aria-hidden="true">↗</span></Link>
+            <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 font-medium text-indigo-600">
+              <Link href="/communities" className="py-2 hover:text-indigo-800">Explore</Link>
+              <Link href="/rules" className="py-2 hover:text-indigo-800">Community rules</Link>
+              <Link href="/privacy" className="py-2 hover:text-indigo-800">Privacy</Link>
+              <Link href="/support" className="py-2 hover:text-indigo-800">Support &amp; contact</Link>
+            </nav>
           </div>
         </footer>
       </body>

@@ -58,6 +58,10 @@ confirm that every migration has been applied to the hosted database.
    real session checks.
 7. Use a disposable community to verify deployed suspension/restoration preserves
    members and content and prevents activity while suspended.
+8. Set `SUPPORT_EMAIL` to a monitored public contact inbox in Vercel and redeploy.
+   Check `/rules`, `/privacy`, and `/support`, test the email links, and confirm
+   someone will handle reports and privacy/deletion requests. These pages are
+   available without signing in; support requests use email rather than an app inbox.
 
 The next release milestone is a small student pilot after these checks, followed
 by fixes based on pilot feedback. More features can follow that feedback.

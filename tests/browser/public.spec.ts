@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/login", "/signup", "/forgot-password", "/resend-verification", "/reset-password"]) {
+for (const path of ["/", "/login", "/signup", "/forgot-password", "/resend-verification", "/reset-password", "/rules", "/privacy", "/support"]) {
   test(`${path} has a usable public layout`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -36,12 +36,24 @@ test("missing pages offer a way home", async ({ page }) => {
 
 test("small phones keep navigation and account fields within the viewport", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 320, height: 740 });
-  for (const path of ["/", "/signup"]) {
+  for (const path of ["/", "/signup", "/rules", "/privacy", "/support"]) {
     await page.goto(path);
     await expect(page.locator("h1")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    await page.screenshot({ path: testInfo.outputPath(path === "/" ? "home-320.png" : "signup-320.png"), fullPage: true });
+    await page.screenshot({ path: testInfo.outputPath(`${path === "/" ? "home" : path.slice(1)}-320.png`), fullPage: true });
   }
+});
+
+test("footer information links work before sign-in", async ({ page }) => {
+  await page.goto("/login");
+  for (const [name, path] of [["Community rules", "/rules"], ["Privacy", "/privacy"], ["Support & contact", "/support"]]) {
+    await page.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link", { name, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("h1")).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Reset your password", exact: true })).toHaveAttribute("href", "/forgot-password");
+  const reportLink = page.getByRole("link", { name: "Report a safety concern by email" });
+  await expect(reportLink).toHaveAttribute("href", /^mailto:[^?]+\?subject=Bilkent%20Comms%3A%20private%20safety%20report$/);
 });
 
 test("invalid email stays in the form without sending a request", async ({ page }) => {

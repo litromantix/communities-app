@@ -16,6 +16,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run start -- -p 3210",
+    env: { SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || "support@example.test" },
     url: "http://localhost:3210/login",
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

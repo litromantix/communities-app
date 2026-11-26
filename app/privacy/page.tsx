@@ -1,0 +1,43 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import InformationPage from "@/app/components/InformationPage";
+
+export const metadata: Metadata = { title: "Privacy | Bilkent Comms" };
+
+export default function PrivacyPage() {
+  return (
+    <InformationPage title="Privacy information" description="How Bilkent Comms uses account and community information, and who can see it. Updated 26 November 2026.">
+      <section>
+        <h2>Information stored by the app</h2>
+        <ul>
+          <li>Your university email and authentication information are handled by Supabase Auth. The app uses your email domain to assign your university and restrict account access.</li>
+          <li>Your profile contains your name, university, optional department and bio, and any saved avatar URL.</li>
+          <li>Community records include requests, memberships and roles, announcements, events, RSVPs, removal proposals and responses, ballots, and moderation decisions with timestamps.</li>
+        </ul>
+        <p className="mt-3">These records support sign-in, community discovery, member access, event attendance, and moderation.</p>
+      </section>
+      <section>
+        <h2>Who can see what</h2>
+        <ul>
+          <li>Approved community details, tags, icons, and member counts are public. Community records also contain an identifier for their creator.</li>
+          <li>Signed-in users can read profiles and community memberships. Keep your name, department, and bio appropriate for other students to see. Your email is not displayed as part of your public profile.</li>
+          <li>Announcements, events, and RSVPs are available to members of approved communities. RSVPs are associated with member accounts; they are not anonymous.</li>
+          <li>Removal proposals, responses, and review notes can be read by community members and platform admins. Individual ballot choices are private through the app, including from admins; a voter can see their own choice.</li>
+          <li>Platform admins can review community requests and moderation history. Members can see a suspended community and its suspension reason.</li>
+        </ul>
+        <p className="mt-3">App access rules do not prevent authorized database operators from accessing stored records to maintain the service. Do not put sensitive personal information in profiles, posts, or proposals.</p>
+      </section>
+      <section>
+        <h2>Hosting, authentication, and session cookies</h2>
+        <p>The app is hosted on Vercel and uses Supabase for authentication and database storage. Authentication emails are sent using the email service configured for the project. These providers process information needed to deliver the service and may retain operational logs.</p>
+        <p className="mt-3">Supabase session cookies keep you signed in and refresh your session. The app does not currently include advertising trackers or a separate analytics integration.</p>
+      </section>
+      <section>
+        <h2>Keeping and removing information</h2>
+        <p>There is currently no automatic retention schedule for account and community records. Leaving a community removes that membership and its RSVPs; it does not delete your account, authored posts, or historical proposals and ballots.</p>
+        <p className="mt-3">You can edit your name, department, and bio on your profile. Community admins can edit or delete announcements. Account deletion is not yet available as a self-service button.</p>
+        <p className="mt-3">For an account-deletion request, a copy or correction of your information, or a privacy concern, <Link href="/support">contact support</Link> from your registered university email. Requests are handled manually; support will confirm your identity and explain what can be removed or retained, including relevant provider copies.</p>
+      </section>
+    </InformationPage>
+  );
+}

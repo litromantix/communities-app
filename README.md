@@ -13,6 +13,20 @@ they do not send emails or sign in to real accounts.
 
 See [launch readiness](docs/launch-readiness.md) for the latest review and remaining checks.
 
+## Community information and support
+
+`/rules`, `/privacy`, and `/support` are public and linked from the footer.
+Signup also links to the rules and privacy information. These pages describe
+the current access and moderation rules; update them when those rules change.
+
+Set `SUPPORT_EMAIL` in `.env.local` and in Vercel to a monitored inbox you are
+comfortable displaying publicly. Redeploy after changing the Vercel setting.
+The support page opens the user's email app with a topic-specific subject;
+there is no report inbox in the app or automatic account deletion. Without a
+valid address, the page clearly says email support is not yet available.
+Check the contact links and handle privacy/deletion requests manually before
+inviting students.
+
 Run `0011_email_change_guard.sql` once after `0010` on existing databases.
 It prevents Auth email changes from moving an account outside its original
 university domains; Bilkent addresses and subdomains remain supported.

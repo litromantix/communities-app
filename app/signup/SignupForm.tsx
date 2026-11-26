@@ -56,6 +56,7 @@ export default function SignupForm() {
       />
       <FormError message={state.error} />
       <SubmitButton pending={pending}>Create account</SubmitButton>
+      <p className="text-sm leading-relaxed text-slate-500">Please read our <Link href="/rules" className="font-medium text-indigo-600 underline underline-offset-4">community rules</Link> and <Link href="/privacy" className="font-medium text-indigo-600 underline underline-offset-4">privacy information</Link> before joining.</p>
       <p className="text-center text-sm text-slate-500">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-indigo-600 hover:underline">

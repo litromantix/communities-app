@@ -1,6 +1,6 @@
 // Pages that can be viewed without signing in. Everything else requires a
 // verified account (Supabase only issues sessions after email confirmation).
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password", "/reset-password", "/resend-verification"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/forgot-password", "/reset-password", "/resend-verification", "/rules", "/privacy", "/support"];
 const PUBLIC_PREFIXES = ["/auth/"];
 
 export function isPublicPath(pathname: string) {

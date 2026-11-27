@@ -113,8 +113,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
 
           {(isApproved || (community.status === "suspended" && myRole)) && (
             <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:items-end">
-              <MembershipButton communityId={community.id} role={myRole} />
-              {isApproved && myRole && <Link href={`/communities/${community.id}/votes`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:text-indigo-700">Community votes</Link>}
+              <MembershipButton communityId={community.id} communityName={community.name} role={myRole} />
               {isApproved && myRole === "admin" && <Link href={`/communities/${community.id}/settings`} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-medium text-slate-600 hover:border-indigo-200 hover:text-indigo-700">Community settings</Link>}
             </div>
           )}
@@ -148,6 +147,12 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
           </div>
 
           {isApproved && (
+            <aside aria-label="Community information" className="min-w-0 space-y-6">
+              {myRole && <section className="rounded-3xl border border-indigo-100 bg-indigo-50/60 p-6 sm:p-8">
+                <h2 className="text-lg font-semibold tracking-tight text-slate-900">Community decisions</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">Raise concerns and take part in member votes.</p>
+                <Link href={`/communities/${community.id}/votes`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-100">View community votes <span aria-hidden="true">&rarr;</span></Link>
+              </section>}
             <section className="min-w-0 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
                 Members · {members.length}
@@ -182,6 +187,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
                 )}
               </ul>
             </section>
+            </aside>
           )}
         </div>
       </div>

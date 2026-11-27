@@ -3,23 +3,32 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
+import * as React from "react";
+import * as jsxRuntime from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
 function load(path, dependencies = {}) {
   const exports = {};
-  const code = ts.transpileModule(fs.readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const code = ts.transpileModule(fs.readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   vm.runInNewContext(code, { exports, require(name) { if (!(name in dependencies)) throw new Error(`Unexpected dependency ${name}`); return dependencies[name]; } });
   return exports;
 }
 const shared = load("lib/governance/shared.ts");
 const id = "10000000-0000-4000-8000-000000000001";
-function setup({ signedIn = true, platform = false, error = null, data = [] } = {}) {
-  const calls = [], refreshes = [];
+function setup({ signedIn = true, platform = false, error = null, data = [], pending = 0, countError = null } = {}) {
+  const calls = [], refreshes = [], countReads = [];
   const actions = load("app/actions/governance.ts", {
     "next/cache": { revalidatePath: (...args) => refreshes.push(args) },
     "@/lib/profile": { getCurrentProfile: async () => signedIn ? { id, is_platform_admin: platform } : null },
     "@/lib/governance/shared": shared,
-    "@/lib/supabase/server": { createClient: async () => ({ rpc: async (rpc, args) => { calls.push({ rpc, args }); return { error, data }; } }) },
+    "@/lib/supabase/server": { createClient: async () => ({
+      rpc: async (rpc, args) => { calls.push({ rpc, args }); return { error, data }; },
+      from(table) { return { select(columns, options) { return { eq: async (column, value) => {
+        countReads.push({ table, columns, options, column, value });
+        return { count: pending, error: countError };
+      } }; } }; },
+    }) },
   });
-  return { ...actions, calls, refreshes };
+  return { ...actions, calls, refreshes, countReads };
 }
 function form(values) { const data = new FormData(); for (const [k,v] of Object.entries(values)) data.set(k,v); return data; }
 const proposalForm = () => form({ target: id, reason: "A clear and fair explanation of the concern.", confirmed: "yes" });
@@ -69,9 +78,37 @@ test("denied and stale proposals do not report success or refresh", async () => 
 
 test("notification polling exposes counts only to platform admins", async () => {
   for (const config of [{signedIn:false},{platform:false}]) {
-    const s=setup(config); assert.equal((await s.getRemovalReviewNotice()).count,0); assert.equal(s.calls.length,0);
+    const s=setup(config); assert.equal((await s.getReviewNotice()).count,0); assert.equal(s.calls.length,0); assert.equal(s.countReads.length,0);
   }
-  const s=setup({platform:true,data:[{reason:"private review"},{reason:"another review"}]});
-  const notice=await s.getRemovalReviewNotice(); assert.equal(notice.count,2); assert.equal(notice.unavailable,false);
+  const s=setup({platform:true,pending:3,data:[{reason:"private review"},{reason:"another review"}]});
+  const notice=await s.getReviewNotice(); assert.equal(notice.count,5); assert.equal(notice.unavailable,false);
   assert.equal(JSON.stringify(Object.keys(notice)),JSON.stringify(["count","unavailable"]));
+  assert.equal(JSON.stringify(s.countReads[0]),JSON.stringify({table:"communities",columns:"id",options:{count:"exact",head:true},column:"status",value:"pending"}));
+});
+
+test("community requests alone produce a notice and partial failures are explicit", async () => {
+  const onlyCommunities = await setup({ platform:true, pending:2 }).getReviewNotice();
+  assert.equal(onlyCommunities.count,2); assert.equal(onlyCommunities.unavailable,false);
+  const failedRemovals = await setup({ platform:true, pending:2, error:{message:"private"} }).getReviewNotice();
+  assert.equal(failedRemovals.count,2); assert.equal(failedRemovals.unavailable,true);
+  const failedCommunities = await setup({ platform:true, countError:{message:"private"}, data:[{}] }).getReviewNotice();
+  assert.equal(failedCommunities.count,1); assert.equal(failedCommunities.unavailable,true);
+  assert.ok(!JSON.stringify(failedCommunities).includes("private"));
+});
+
+test("review badge shows pending numbers on the main navigation and links to all reviews", () => {
+  const { default: Badge } = load("app/components/ModerationBadge.tsx", {
+    react: React,
+    "react/jsx-runtime": jsxRuntime,
+    "next/link": { default: props => React.createElement("a", props) },
+    "@/app/actions/governance": { getReviewNotice: async () => ({count:0,unavailable:false}) },
+  });
+  const render = (count, unavailable = false) => renderToStaticMarkup(React.createElement(Badge,{initialCount:count,initialUnavailable:unavailable}));
+  assert.doesNotMatch(render(0), /<a /);
+  assert.match(render(1), /href="\/admin"/);
+  assert.match(render(1), /1 review requests pending/);
+  assert.match(render(2), />2<\/a>/);
+  assert.match(render(70), />50\+<\/a>/);
+  assert.match(render(0,true), /count may be incomplete/);
+  assert.match(render(2,true), />2<\/a>/);
 });

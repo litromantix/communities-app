@@ -55,10 +55,17 @@ export async function reviewAdminRemoval(communityId: string, proposalId: string
   return run(communityId, "review_admin_removal", { proposal: proposalId, remove_member: decision === "remove", replacement: replacement || null, note }, true);
 }
 
-export async function getRemovalReviewNotice(): Promise<{ count: number; unavailable: boolean }> {
+export async function getReviewNotice(): Promise<{ count: number; unavailable: boolean }> {
   const profile = await getCurrentProfile();
   if (!profile?.is_platform_admin) return { count: 0, unavailable: false };
   const client = await createClient();
-  const { data, error } = await client.rpc("get_admin_removal_reviews");
-  return { count: Array.isArray(data) ? data.length : 0, unavailable: Boolean(error) };
+  const [communities, removals] = await Promise.all([
+    client.from("communities").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    client.rpc("get_admin_removal_reviews"),
+  ]);
+  return {
+    count: (communities.error ? 0 : communities.count ?? 0)
+      + (removals.error ? 0 : Array.isArray(removals.data) ? removals.data.length : 0),
+    unavailable: Boolean(communities.error || removals.error),
+  };
 }

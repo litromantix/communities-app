@@ -49,6 +49,7 @@ export async function createCommunity(
   }
 
   revalidatePath("/profile");
+  revalidatePath("/", "layout");
   redirect(`/communities/${data.id}`);
 }
 
@@ -72,6 +73,7 @@ export async function reviewCommunity(_previous: CommunityReviewState, formData:
   revalidatePath("/communities");
   revalidatePath(`/communities/${communityId}`);
   revalidatePath("/profile");
+  revalidatePath("/", "layout");
   return { saved: true };
 }
 

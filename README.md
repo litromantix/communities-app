@@ -59,7 +59,16 @@ university domains; Bilkent addresses and subdomains remain supported.
 
 ## Platform admins
 
-Platform admins review community requests at `/admin`. To make someone an admin, run in the SQL Editor:
+Platform admins review community requests at `/admin`.
+
+The admin navigation shows a numbered badge on every page, including Home, for
+pending community requests and admin-removal reviews. It checks on load, every
+minute while visible, and when returning to the tab. Opening the review page does
+not clear pending work; approving/rejecting a request or resolving a case updates
+the count. The badge links to `/admin`; an amber warning means the count could
+not be fully checked. Only platform admins receive these counts.
+
+To make someone an admin, run in the SQL Editor:
 
 ```sql
 update public.profiles set is_platform_admin = true

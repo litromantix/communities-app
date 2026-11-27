@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { logout } from "@/app/actions/auth";
 import { getCurrentProfile } from "@/lib/profile";
-import { getAdminRemovalReviews } from "@/lib/governance";
+import { getReviewNotice } from "@/app/actions/governance";
 import NavigationLinks from "./NavigationLinks";
 import ModerationBadge from "./ModerationBadge";
 
 export default async function Navbar() {
   const profile = await getCurrentProfile();
-  const reviewQueue = profile?.is_platform_admin ? await getAdminRemovalReviews() : null;
+  const reviewQueue = profile?.is_platform_admin ? await getReviewNotice() : null;
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
@@ -18,7 +18,7 @@ export default async function Navbar() {
         <div className="col-span-2 row-start-2 border-t border-slate-100 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-0">
           <div className="flex min-w-0 items-center gap-1">
             <NavigationLinks isAdmin={profile?.is_platform_admin ?? false} />
-            {reviewQueue && <ModerationBadge initialCount={reviewQueue.reviews.length} initialUnavailable={Boolean(reviewQueue.error)} />}
+            {reviewQueue && <ModerationBadge key={`${reviewQueue.count}-${reviewQueue.unavailable}`} initialCount={reviewQueue.count} initialUnavailable={reviewQueue.unavailable} />}
           </div>
         </div>
         <div className="col-start-2 row-start-1 flex items-center gap-1 text-sm sm:gap-3 lg:col-start-3">

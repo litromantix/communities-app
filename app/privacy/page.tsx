@@ -22,7 +22,6 @@ export default function PrivacyPage() {
           <li>Approved community details, tags, icons, and member counts are public. Community records also contain an identifier for their creator.</li>
           <li>Signed-in users can read profiles and community memberships. Keep your name, department, and bio appropriate for other students to see. Your email is not displayed as part of your public profile.</li>
           <li>Announcements, events, and attendance responses are available to members of approved communities. Marking yourself as going is linked to your account; it is not anonymous.</li>
-          <li>If an event has signup questions, your answers can be read only by you and current admins of that community through the app. Cancelling your attendance or leaving the community deletes those answers.</li>
           <li>Removal proposals, responses, and review notes can be read by community members and platform admins. Individual ballot choices are private through the app, including from admins; a voter can see their own choice.</li>
           <li>Platform admins can review community requests and moderation history. Members can see a suspended community and its suspension reason.</li>
         </ul>

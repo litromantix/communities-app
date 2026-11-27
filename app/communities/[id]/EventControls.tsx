@@ -1,11 +1,10 @@
 "use client";
 
 import { useActionState, useId, useRef, useState } from "react";
-import { saveEvent, cancelEvent, type EventState } from "@/app/actions/events";
+import { saveEvent, cancelEvent, setEventRsvp, type EventState } from "@/app/actions/events";
 import { Field, FormError, SubmitButton } from "@/app/components/AuthCard";
 import { EVENT_TIME_ZONE, eventTimeInput, type CommunityEvent } from "@/lib/events/shared";
 import EventShare from "./EventShare";
-import { AttendanceControl, SignupQuestions, SignupResponses } from "./EventSignup";
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15";
 
@@ -16,7 +15,6 @@ function EventForm({ communityId, event, onSaved, onCancel }: {
   const [description, setDescription] = useState(event?.description ?? "");
   const [location, setLocation] = useState(event?.location ?? "");
   const [startsAt, setStartsAt] = useState(event ? eventTimeInput(event.starts_at) : "");
-  const [questions,setQuestions] = useState(event?.signup_questions ?? []);
   const [state, action, pending] = useActionState<EventState, FormData>(async (_previous, data) => {
     const result = await saveEvent(communityId, event?.id ?? null, data);
     if (result.saved) onSaved();
@@ -34,7 +32,6 @@ function EventForm({ communityId, event, onSaved, onCancel }: {
         <Field label="Location" name="location" maxLength={200} required value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Building, room, or online meeting link" />
         <Field label="Date and time (Istanbul)" name="startsAt" type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} aria-describedby={timeHelp} />
         <p id={timeHelp} className="text-xs leading-relaxed text-slate-500">Enter Istanbul local time, even if you are in another time zone. Events must start in the future.</p>
-        <SignupQuestions questions={questions} onChange={setQuestions} locked={(event?.going_count ?? 0)>0} />
       </fieldset>
       <FormError message={state.error} />
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
@@ -87,9 +84,8 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
       <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{event.description}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
         <p className="text-sm text-slate-500"><span className="font-semibold text-slate-900">{event.going_count}</span> {cancelled ? "previously going" : "going"}</p>
+        {(!cancelled || event.is_going) && <RsvpControl key={`${event.id}:${event.is_going}:${event.status}`} event={event} />}
       </div>
-      {(!cancelled || event.is_going) && <AttendanceControl key={`${event.id}:${event.is_going}:${event.status}`} event={event} />}
-      {isAdmin && (event.signup_questions?.length ?? 0)>0 && <SignupResponses key={`${event.id}:${event.going_count}`} event={event} />}
       <EventShare key={`${event.title}:${event.starts_at}:${event.location}:${event.status}`} event={event} />
       {isAdmin && !cancelled && (
         <div className="mt-4">
@@ -103,6 +99,20 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
         </div>
       )}
     </article>
+  );
+}
+
+function RsvpControl({ event }: { event: CommunityEvent }) {
+  const [state, action, pending] = useActionState<EventState>(
+    () => setEventRsvp(event.community_id, event.id, !event.is_going), {},
+  );
+  return (
+    <form action={action} className="flex flex-col items-start gap-2">
+      <button type="submit" disabled={pending} aria-label={`${event.is_going ? "Cancel attendance for" : "Mark yourself as going to"} ${event.title}`} className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${event.is_going ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
+        {pending ? "Updating..." : event.is_going ? "Cancel attendance" : "I'm going"}
+      </button>
+      <FormError message={state.error} />
+    </form>
   );
 }
 

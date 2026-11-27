@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CommunityGrid, EmptyState } from "./components/CommunityCard";
 import SearchBar from "./components/SearchBar";
+import PlatformGuide from "./components/PlatformGuide";
 import {
   getCategories,
   getPopularCommunities,
@@ -47,9 +48,11 @@ export default async function Home() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-base sm:text-lg leading-relaxed text-slate-500">
-            Join communities built around what you love, from clubs and courses
+            Join communities built around what you love, from clubs and hobbies
             to Friday football and late-night chess.
           </p>
+
+          <a href="#how-it-works" className="mt-4 inline-block rounded-lg py-2 text-sm font-medium text-indigo-700 hover:text-indigo-900 hover:underline">New here? See how it works <span aria-hidden="true">&darr;</span></a>
 
           <div className="mx-auto mt-10 max-w-2xl">
             <SearchBar />
@@ -106,6 +109,8 @@ export default async function Home() {
           <CommunityGrid communities={recent} categoryNames={categoryNames} />
         </section>
       )}
+
+      <PlatformGuide />
 
       {/* Create CTA */}
       <section className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">

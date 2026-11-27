@@ -65,3 +65,14 @@ confirm that every migration has been applied to the hosted database.
 
 The next release milestone is a small student pilot after these checks, followed
 by fixes based on pilot feedback. More features can follow that feedback.
+
+## Installed-app checks
+
+The app now includes a manifest, app icons, production service worker, and `/install`
+instructions. Automated browser tests cover worker activation, public asset caching,
+offline fallback, reconnecting to login, and simulated install events. Actual OS
+installation still needs a real iPhone and Android check after Vercel deploys.
+Test launching from the home screen, signup/recovery email links, sign-in/out,
+event sharing, the on-screen keyboard, and opening the app again after an update.
+Private pages and mutations require a connection; there is no offline data store
+or queued attendance, voting, or note submission.

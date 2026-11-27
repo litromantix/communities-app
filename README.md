@@ -31,6 +31,34 @@ Run `0011_email_change_guard.sql` once after `0010` on existing databases.
 It prevents Auth email changes from moving an account outside its original
 university domains; Bilkent addresses and subdomains remain supported.
 
+## Installable app (PWA)
+
+Open `/install` or choose **Install app** in the footer. Chrome/Edge can offer a
+browser install prompt; iPhone/iPad users can use Safari's Share menu and **Add to
+Home Screen**. The app has its own icon and standalone window. It uses the existing
+account and permissions; the browser may ask you to sign in again after installation.
+
+The service worker registers only in production builds on HTTPS (or localhost).
+Run `npm run build` then `npm run start` to test locally. `npm run dev` does not
+register a service worker. The manifest, worker, icons, and offline HTML are
+available before sign-in and bypass the authentication proxy.
+
+Only static icons and `/offline.html` are cached. App HTML, RSC responses, account
+data, events, notes, and mutations are never stored by the worker. Offline full-page
+navigation shows a generic fallback; auth/recovery routes remain network-only.
+Client-side navigation and account actions still require a connection. There is
+no offline action queue or push-notification subscription.
+
+Worker updates wait until the user chooses **Update app**, or until all tabs using
+the previous worker close. No automatic reload interrupts a form. Bump the cache
+version in `public/sw.js` whenever its precached icons or offline HTML change.
+Retain the worker's no-store response header so browsers can check for updates.
+
+`tests/browser/pwa.spec.ts` covers public manifest/assets, install UI, cache contents,
+offline recovery, and login after reconnection. Test actual home-screen installation,
+app launch, login/email recovery, sharing, and keyboard layout on a real iPhone and
+Android device after deployment. No database migration is needed for PWA support.
+
 ## Local setup
 
 1. `npm install`

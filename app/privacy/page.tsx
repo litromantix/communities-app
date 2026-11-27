@@ -33,6 +33,7 @@ export default function PrivacyPage() {
         <h2>Hosting, authentication, and session cookies</h2>
         <p>The app is hosted on Vercel and uses Supabase for authentication and database storage. Authentication emails are sent using the email service configured for the project. These providers process information needed to deliver the service and may retain operational logs.</p>
         <p className="mt-3">Supabase session cookies keep you signed in and refresh your session. The app does not currently include advertising trackers or a separate analytics integration.</p>
+        <p className="mt-3">The installable app stores its icons and a generic offline page on your device. Its offline cache does not store profiles, community content, event notes, or account actions.</p>
       </section>
       <section>
         <h2>Keeping and removing information</h2>

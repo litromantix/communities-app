@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "./components/Navbar";
 import Link from "next/link";
 import "./globals.css";
+import PwaProvider from "./components/PwaProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,7 +18,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Bilkent Comms",
   description: "Find and join communities of Bilkent students.",
+  applicationName: "Bilkent Comms",
+  appleWebApp: { capable:true, title:"Bilkent Comms", statusBarStyle:"default" },
+  icons: { apple:"/icons/apple-touch-icon.png", icon:"/icons/icon-192.png" },
 };
+
+export const viewport:Viewport={themeColor:"#4f46e5"};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -26,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-dvh flex flex-col">
+        <PwaProvider>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-5 focus:py-3 focus:text-indigo-700">Skip to content</a>
         <Navbar />
         <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
@@ -39,9 +46,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/rules" className="py-2 hover:text-indigo-800">Community rules</Link>
               <Link href="/privacy" className="py-2 hover:text-indigo-800">Privacy</Link>
               <Link href="/support" className="py-2 hover:text-indigo-800">Support &amp; contact</Link>
+              <Link href="/install" className="py-2 hover:text-indigo-800">Install app</Link>
             </nav>
           </div>
         </footer>
+        </PwaProvider>
       </body>
     </html>
   );

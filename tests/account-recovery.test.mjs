@@ -113,6 +113,7 @@ test("signup confirmation remains compatible and unsupported OTP types are rejec
 function proxy(signedIn){
   function jar(){const values=new Map();return{getAll:()=>[...values.values()],set(...args){const value=typeof args[0]==="object"?args[0]:{name:args[0],value:args[1],...args[2]};values.set(value.name,value);}};}
   const loadedProxy=load("lib/supabase/proxy.ts",{
+    "./session-options":load("lib/supabase/session-options.ts",{},{process:{env:{NEXT_PUBLIC_SITE_URL:"https://comms.example"}}}),
     "next/server":{NextResponse:{next:()=>({cookies:jar(),headers:new Headers(),url:null}),redirect:url=>({cookies:jar(),headers:new Headers(),url:url.toString()})}},
     "@/lib/auth/routes":routes,
     "@supabase/ssr":{createServerClient:(_url,_key,{cookies})=>({auth:{getClaims:async()=>{cookies.setAll([{name:"session",value:"refreshed",options:{httpOnly:true,path:"/"}}],{"Cache-Control":"private, no-store"});return{data:{claims:signedIn?{sub:"user-1"}:null}};}}})},

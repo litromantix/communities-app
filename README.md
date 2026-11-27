@@ -71,6 +71,33 @@ Android device after deployment. No database migration is needed for PWA support
 3. Set up Supabase (below).
 4. `npm run dev` and open http://localhost:3000
 
+## Persistent sign-in
+
+Supabase owns authentication sessions; the app does not save passwords or create
+a second session system. Browser, server, and proxy clients share persistent
+cookie settings (400-day browser retention, matching the SSR SDK default; Secure
+on the configured HTTPS site). The access token remains short-lived: refresh
+tokens renew it through the SDK. Cookie retention does not override Auth session
+revocation or provider time limits.
+
+Signed-in pages start the browser auth client so it can refresh tokens while
+visible and check the session when returning to a tab or regaining connectivity.
+Token refresh for the same user does not reload an open form. Server requests
+still verify claims, and the proxy writes refreshed cookies back to the browser.
+A temporary Auth server failure returns a private 503 retry page rather than
+redirecting to login as if the user had signed out. Actual invalid sessions
+still require authentication. **Log out** uses local scope so it does not end
+separate sessions on other devices.
+
+In Supabase Authentication's session settings, check that **inactivity timeout**,
+**time-boxed sessions**, or **single-session restrictions** are not configured to
+end sessions sooner than intended. These hosted settings cannot be overridden by
+cookie duration. Keep refresh-token rotation enabled and keep normal access-token
+expiry; increasing JWT lifetime is not the solution to persistent sign-in.
+Use the same production domain consistently. Safari and the installed iPhone app
+can have separate storage and may each require an initial login. Clearing browser
+data or using private browsing also affects persistence. No migration is needed.
+
 ## Supabase setup
 
 **Database.** Run each file in `supabase/migrations/` in order: SQL Editor → New query → paste → Run.

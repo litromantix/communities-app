@@ -5,12 +5,14 @@ import { getReviewNotice } from "@/app/actions/governance";
 import NavigationLinks from "./NavigationLinks";
 import ModerationBadge from "./ModerationBadge";
 import NotificationBell from "./NotificationBell";
+import SessionSync from "./SessionSync";
 
 export default async function Navbar() {
   const profile = await getCurrentProfile();
   const reviewQueue = profile?.is_platform_admin ? await getReviewNotice() : null;
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+      {profile&&<SessionSync key={profile.id} userId={profile.id}/>}
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 py-4" aria-label="Bilkent Comms home">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-200">B<span className="text-indigo-200">.</span></span>

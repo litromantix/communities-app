@@ -21,6 +21,7 @@ const event = {
   id: "10000000-0000-4000-8000-000000000001", community_id: "20000000-0000-4000-8000-000000000002",
   title: "Chess & friends #1", description: "Private body not included", location: "Room 2 & courtyard",
   starts_at: "2027-01-10T16:00:00Z", status: "scheduled", going_count: 1, is_going: false,
+  my_note:{message:"A private participant question",reply:"A private organizer reply"},
 };
 
 test("sharing uses an event-specific link and Istanbul time without forwarding session parameters", () => {
@@ -31,6 +32,8 @@ test("sharing uses an event-specific link and Istanbul time without forwarding s
   assert.equal(url.hash, `#event-${event.id}`);
   assert.match(details.text, /19:00 \(Istanbul time\)/);
   assert.ok(!details.text.includes(event.description));
+  assert.ok(!JSON.stringify(details).includes(event.my_note.message));
+  assert.ok(!JSON.stringify(details).includes(event.my_note.reply));
   assert.ok(!details.url.includes("token"));
   const whatsapp = new URL(details.whatsappUrl);
   assert.equal(whatsapp.origin, "https://wa.me");

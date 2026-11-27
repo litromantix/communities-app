@@ -105,6 +105,19 @@ Supabase after the migration is applied.
 
 ## Community events
 
+Run `0012_event_participant_notes.sql` once after `0011` to add optional private
+notes on events. Members can use **Add a note to the organizer** to ask a question
+or share preferences before or after marking themselves as going. A note does
+not change attendance or automatically approve guest access, food requests, or
+GE250 credit. Only the author and current community admins can read it.
+
+Admins can open **Participant notes** and reply privately. Students can open
+**Your note & reply** to read the answer, update their note, or remove it. Editing
+the message clears the previous reply so it cannot appear to approve a different
+request. Notes/replies support up to 1,000 characters; leaving the community removes
+the note. Replies are in-app and appear when the page is refreshed; no email is sent.
+The earlier admin-questionnaire change was reverted; do not run its removed SQL file.
+
 Members can open **Share event** to choose WhatsApp, copy an event-specific link,
 or open their device's share options where supported. Sharing includes the title,
 Istanbul date/time, location, and link, including a cancelled label when relevant.

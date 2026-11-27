@@ -1,8 +1,11 @@
 export const EVENT_TIME_ZONE = "Europe/Istanbul";
+export type ParticipantNote = { user_id:string; message:string; reply:string|null; updated_at:string; profile:{full_name:string}|null };
 export type CommunityEvent = {
   id: string; community_id: string; title: string; description: string;
   location: string; starts_at: string; status: "scheduled" | "cancelled";
   going_count: number; is_going: boolean;
+  my_note?: {message:string;reply:string|null;updated_at:string}|null;
+  note_count?: number;
 };
 export type EventValues = { title: string; description: string; location: string; startsAt: string };
 

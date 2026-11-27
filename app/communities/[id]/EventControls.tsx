@@ -5,6 +5,7 @@ import { saveEvent, cancelEvent, setEventRsvp, type EventState } from "@/app/act
 import { Field, FormError, SubmitButton } from "@/app/components/AuthCard";
 import { EVENT_TIME_ZONE, eventTimeInput, type CommunityEvent } from "@/lib/events/shared";
 import EventShare from "./EventShare";
+import EventNotes from "./EventNotes";
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15";
 
@@ -87,6 +88,7 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
         {(!cancelled || event.is_going) && <RsvpControl key={`${event.id}:${event.is_going}:${event.status}`} event={event} />}
       </div>
       <EventShare key={`${event.title}:${event.starts_at}:${event.location}:${event.status}`} event={event} />
+      <EventNotes key={`${event.id}:${event.my_note?.updated_at??"none"}:${event.status}:${event.note_count??0}`} event={event} isAdmin={isAdmin}/>
       {isAdmin && !cancelled && (
         <div className="mt-4">
           <div className="flex gap-2">

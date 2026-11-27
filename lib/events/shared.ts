@@ -1,9 +1,19 @@
 export const EVENT_TIME_ZONE = "Europe/Istanbul";
+export type EventQuestion = { id: string; label: string; required: boolean };
+export type EventSignupResponse = { user_id: string; answers: Record<string, string>; profile: { full_name: string } | null };
 export type CommunityEvent = {
   id: string; community_id: string; title: string; description: string;
   location: string; starts_at: string; status: "scheduled" | "cancelled";
   going_count: number; is_going: boolean;
+  signup_questions?: EventQuestion[]; my_answers?: Record<string, string> | null;
 };
+export function validEventQuestions(value: unknown): value is EventQuestion[] {
+  return Array.isArray(value) && value.length <= 5
+    && value.every(q => q && typeof q.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(q.id)
+      && typeof q.label === "string" && q.label.trim().length >= 1 && q.label.trim().length <= 160
+      && typeof q.required === "boolean")
+    && new Set(value.map(q => q.id)).size === value.length;
+}
 export type EventValues = { title: string; description: string; location: string; startsAt: string };
 
 // HTML datetime-local has no zone. Convert using IANA rules rather than the

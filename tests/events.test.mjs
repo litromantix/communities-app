@@ -23,7 +23,9 @@ function setup({ signedIn = true, databaseError = null, row = { id: "event-1" } 
     "next/cache": { revalidatePath: (path) => refreshes.push(path) },
     "@/lib/profile": { getCurrentProfile: async () => signedIn ? { id: "actual-user" } : null },
     "@/lib/events/shared": shared,
-    "@/lib/supabase/server": { createClient: async () => ({ from(table) {
+    "@/lib/supabase/server": { createClient: async () => ({ rpc: async (name,values) => {
+      requests.push({rpc:name,values}); return {error:databaseError};
+    }, from(table) {
       function request(operation, values) {
         const entry = { table, operation, values, filters: [] };
         requests.push(entry);
@@ -118,16 +120,29 @@ test("zero-row or denied mutations do not report success", async () => {
 test("RSVPs always belong to the caller; withdrawal scopes both IDs and user", async () => {
   const s = setup();
   assert.equal((await s.setEventRsvp("c", "e", true)).saved, true);
-  assert.equal(JSON.stringify(s.requests[0].values), JSON.stringify({ event_id: "e", community_id: "c", user_id: "actual-user" }));
+  assert.equal(s.requests[0].rpc,"register_for_event");
+  assert.equal(JSON.stringify(s.requests[0].values), JSON.stringify({ target_event:"e",responses:{} }));
   await s.setEventRsvp("c", "e", false);
   assert.equal(JSON.stringify(s.requests[1].filters), JSON.stringify([["community_id", "c"], ["event_id", "e"], ["user_id", "actual-user"]]));
 });
 
-test("duplicate RSVP is idempotent but denied and failed requests show errors", async () => {
+test("failed registration RPCs never claim attendance was saved", async () => {
   const duplicate = setup({ databaseError: { code: "23505" } });
-  assert.equal((await duplicate.setEventRsvp("c", "e", true)).saved, true);
+  assert.ok((await duplicate.setEventRsvp("c", "e", true)).error);
   const denied = setup({ databaseError: { code: "42501" } });
   assert.ok((await denied.setEventRsvp("c", "e", true)).error);
   assert.ok((await denied.setEventRsvp("c", "e", false)).error);
   assert.equal(denied.refreshes.length, 0);
+});
+
+test("signup questions and answers enforce input limits before database writes",async()=>{
+  for(const signupQuestions of ["bad json",JSON.stringify([{id:"q",label:"",required:true}]),JSON.stringify(Array(6).fill({id:"q",label:"Valid",required:true}))]){
+    const s=setup();assert.ok((await s.saveEvent("c",null,form({signupQuestions}))).error);assert.equal(s.requests.length,0);
+  }
+  const questions=[{id:"equipment",label:" Equipment needed? ",required:true}];
+  const s=setup();assert.ok((await s.saveEvent("c",null,form({signupQuestions:JSON.stringify(questions)}))).saved);
+  assert.equal(s.requests[0].values.signup_questions[0].label,"Equipment needed?");
+  await s.setEventRsvp("c","e",true,{equipment:"A board"});
+  assert.equal(s.requests[1].values.responses.equipment,"A board");
+  const bad=setup();assert.ok((await bad.setEventRsvp("c","e",true,{equipment:"x".repeat(501)})).error);assert.equal(bad.requests.length,0);
 });

@@ -105,6 +105,20 @@ Supabase after the migration is applied.
 
 ## Community events
 
+Run `0012_event_signup_forms.sql` once after `0011` to enable optional event signup
+forms. While creating or editing an event, admins can add up to five short-answer
+questions (160 characters each) and mark each required or optional. Answers are
+limited to 500 characters. Questions are locked while anyone is going so existing
+responses keep their meaning; event details can still be edited.
+
+For events with questions, **I'm going** opens the form. Attendance is saved only
+when required answers pass database validation. Students can use **Your answers**
+to update their response. Current community admins can use **View signup responses**
+to read answers, with 50 responses per page. Other members and platform admins who
+are not community admins cannot read them. Cancelling attendance or leaving the
+community deletes the associated answers. Events without questions keep one-click
+attendance. Apply this migration before testing the updated signup flow.
+
 Members can open **Share event** to choose WhatsApp, copy an event-specific link,
 or open their device's share options where supported. Sharing includes the title,
 Istanbul date/time, location, and link, including a cancelled label when relevant.

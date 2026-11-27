@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { logout } from "@/app/actions/auth";
+import LogoutButton from "./LogoutButton";
+import {pushConfigured} from "@/lib/push/server";
+import {PushDeviceSync} from "@/app/notifications/PushControls";
 import { getCurrentProfile } from "@/lib/profile";
 import { getReviewNotice } from "@/app/actions/governance";
 import NavigationLinks from "./NavigationLinks";
@@ -13,6 +15,7 @@ export default async function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       {profile&&<SessionSync key={profile.id} userId={profile.id}/>}
+      {profile&&pushConfigured()&&<PushDeviceSync key={`push-${profile.id}`}/>}
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 sm:px-6 lg:grid-cols-[auto_1fr_auto] lg:gap-x-8">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 py-4" aria-label="Bilkent Comms home">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm shadow-indigo-200">B<span className="text-indigo-200">.</span></span>
@@ -32,9 +35,7 @@ export default async function Navbar() {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">{profile.full_name.charAt(0).toUpperCase()}</span>
                 <span className="hidden max-w-28 truncate font-medium lg:inline">{profile.full_name.split(" ")[0]}</span>
               </Link>
-              <form action={logout}>
-                <button type="submit" className="rounded-xl px-2 py-3 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 sm:text-sm">Log out</button>
-              </form>
+              <LogoutButton/>
             </>
           ) : (
             <>

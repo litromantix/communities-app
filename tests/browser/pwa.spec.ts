@@ -14,6 +14,21 @@ test("manifest and install resources are available before sign-in",async({page})
   await expect(page.getByRole("heading",{name:"Bilkent Comms, on your home screen"})).toBeVisible();
 });
 
+test("push delivery endpoint requires its secret rather than a browser login",async({page})=>{
+  const response=await page.request.post("/api/push",{data:{type:"INSERT",schema:"public",table:"push_deliveries",record:{id:"10000000-0000-4000-8000-000000000001"}}});
+  expect(response.status()).toBe(401);expect(response.headers()["location"]).toBeUndefined();expect(await response.json()).toEqual({error:"Unauthorized"});
+});
+
+test("the installed worker advertises push support before permission is requested",async({page})=>{
+  await page.goto("/install");await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  const capable=await page.evaluate(async()=>new Promise<boolean>(resolve=>{
+    const channel=new MessageChannel();const timer=setTimeout(()=>resolve(false),2000);
+    channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();resolve(event.data?.push===true);};
+    navigator.serviceWorker.controller!.postMessage({type:"PUSH_CAPABILITIES"},[channel.port2]);
+  }));
+  expect(capable).toBe(true);
+});
+
 test("a controlled offline navigation shows the fallback without caching private pages",async({page,context})=>{
   await page.goto("/install");await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   await page.goto("/privacy");

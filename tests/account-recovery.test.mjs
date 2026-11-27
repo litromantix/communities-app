@@ -140,6 +140,7 @@ test("shared event destinations survive the signed-out login redirect",async()=>
 test("existing signup uses canonical email redirects even with an untrusted request origin",async()=>{
   const sent=[];
   const actions=load("app/actions/auth.ts",{
+    "@/lib/push/server":{clearCurrentPushDevice:async()=>{}},
     "next/headers":{headers:async()=>new Headers({origin:"https://untrusted.example"})},
     "next/navigation":{redirect:()=>{throw new Error("redirect");}},
     "@/lib/auth/routes":routes,
@@ -152,6 +153,7 @@ test("existing signup uses canonical email redirects even with an untrusted requ
 test("existing login cannot redirect through a backslash to another site",async()=>{
   const redirects=[];
   const actions=load("app/actions/auth.ts",{
+    "@/lib/push/server":{clearCurrentPushDevice:async()=>{}},
     "next/headers":{headers:async()=>new Headers()},
     "next/navigation":{redirect:path=>{redirects.push(path);throw new Error("redirect");}},
     "@/lib/auth/routes":routes,

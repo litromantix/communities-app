@@ -84,5 +84,11 @@ then creates private in-app alerts; older activity is not backfilled. Verify the
 bell, inbox, opening sources, individual read/unread controls, and mark-all with
 multiple accounts. Check a member's announcement/event alerts, an attendee's event
 changes, a participant's private reply, and the organizer's private note alert.
-Verify the former admin cannot read note alerts after handover. Phone push and
-device notification permissions are a separate next stage and are not enabled.
+Verify the former admin cannot read note alerts after handover.
+
+Phone push now has an opt-in control, device/session registration, private delivery
+queue, and service-worker handlers. Apply `0014_web_push.sql` and complete
+[push setup](push-notifications.md) before enabling it in production. Verify the
+INSERT webhook and minute retry job, then test actual delivery on iPhone/Android,
+generic lock-screen text, inbox opening, opt-out, and sign-out. Automated tests
+simulate delivery and permission outcomes; no real device messages were sent.

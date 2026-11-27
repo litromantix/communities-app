@@ -47,7 +47,8 @@ Only static icons and `/offline.html` are cached. App HTML, RSC responses, accou
 data, events, notes, and mutations are never stored by the worker. Offline full-page
 navigation shows a generic fallback; auth/recovery routes remain network-only.
 Client-side navigation and account actions still require a connection. There is
-no offline action queue or push-notification subscription.
+no offline action queue. Phone push is optional and requires the setup below and
+an explicit opt-in on each device.
 
 Worker updates wait until the user chooses **Update app**, or until all tabs using
 the previous worker close. No automatic reload interrupts a form. Bump the cache
@@ -133,8 +134,23 @@ badges stay separate from unread counts; reading a request does not resolve it.
 RLS checks current source access as well as ownership, so leaving, suspension,
 role changes, and source deletion cannot leave private alerts readable. Alerts
 contain references rather than note bodies. Only read status is client-editable.
-This stage is in-app only: no browser permission prompt or phone push is sent.
-Device subscriptions and background push delivery are the next stage.
+The inbox does not need browser permission. Optional phone push uses the same
+notification records and is off until a user enables their device.
+
+### Phone push notifications
+
+Apply `0014_web_push.sql` after `0013`. Follow [phone notification setup](docs/push-notifications.md)
+to configure Vercel keys, a Supabase INSERT webhook, and the background retry job.
+`npm run push:setup` generates the VAPID pair and delivery secret into ignored
+`.env.local` without printing them. Keep the private key, delivery secret, and
+Supabase server key out of Git and out of `NEXT_PUBLIC_` variables.
+
+Users enable/disable this device from Notifications. iPhone/iPad users must open
+the installed Home Screen app. Previews are generic; private text stays in the
+protected inbox. Delivery rechecks current access and Auth session validity,
+expires unread jobs after 24 hours, removes expired endpoints, and retries
+temporary failures. This implementation needs a real-device delivery test after
+the hosted configuration is complete; automated tests never send live pushes.
 
 ## Platform admins
 

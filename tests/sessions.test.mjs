@@ -56,6 +56,7 @@ test("real SSR SDK renews an expired access token and a new server client reuses
 test("logout requests local scope so separate devices are not globally signed out",async()=>{
   let scope;
   const actions=load("app/actions/auth.ts",{
+    "@/lib/push/server":{clearCurrentPushDevice:async()=>{}},
     "next/headers":{},"next/navigation":{redirect:()=>{throw new Error("redirect");}},"@/lib/auth/routes":{},"@/lib/auth/recovery":{},
     "@/lib/supabase/server":{createClient:async()=>({auth:{signOut:async options=>{scope=options.scope;return{error:null};}}})},
   });

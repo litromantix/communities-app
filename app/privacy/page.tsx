@@ -35,6 +35,7 @@ export default function PrivacyPage() {
         <p>The app is hosted on Vercel and uses Supabase for authentication and database storage. Authentication emails are sent using the email service configured for the project. These providers process information needed to deliver the service and may retain operational logs.</p>
         <p className="mt-3">Persistent Supabase session cookies keep you signed in across visits and refresh your session without storing your password. Logging out ends the session on the current browser or app; other devices stay signed in. Browser data removal, revoked sessions, and authentication-provider limits can still require a new login. The app does not currently include advertising trackers or a separate analytics integration.</p>
         <p className="mt-3">The installable app stores its icons and a generic offline page on your device. Its offline cache does not store profiles, community content, event notes, or account actions.</p>
+        <p className="mt-3">If you enable phone notifications, we store this device&apos;s push subscription and associate it with your signed-in session. Your browser&apos;s push provider processes encrypted delivery messages. Phone previews are generic and do not include community names or private notes. You can disable this device in Notifications; logging out also removes its enrollment. Delivery is best effort and may be delayed by your device or browser.</p>
       </section>
       <section>
         <h2>Keeping and removing information</h2>

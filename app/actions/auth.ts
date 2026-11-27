@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNextPath } from "@/lib/auth/routes";
 import { authSiteOrigin, MIN_PASSWORD_LENGTH } from "@/lib/auth/recovery";
+import {clearCurrentPushDevice} from "@/lib/push/server";
 
 export type AuthFormState = {
   error?: string;
@@ -89,6 +90,8 @@ export async function login(
 
 export async function logout() {
   const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "local" });
+  try{await clearCurrentPushDevice();}catch{/* Revoked Auth sessions are also rejected by the delivery worker. */}
+  const {error}=await supabase.auth.signOut({ scope: "local" });
+  if(error)throw new Error("Couldn't log out. Please try again.");
   redirect("/");
 }

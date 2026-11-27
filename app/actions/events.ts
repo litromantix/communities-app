@@ -47,11 +47,11 @@ export async function setEventRsvp(communityId: string, eventId: string, going: 
   if (going) {
     const { error } = await supabase.from("community_event_rsvps").insert({ event_id: eventId, community_id: communityId, user_id: profile.id });
     // A duplicate RSVP is harmless. RLS and FKs validate membership and event.
-    if (error && error.code !== "23505") return { error: "Couldn't RSVP. Join the community first and check that the event is still upcoming and active." };
+    if (error && error.code !== "23505") return { error: "Couldn't mark you as going. Join the community first and check that the event is still upcoming and active." };
   } else {
     const { error } = await supabase.from("community_event_rsvps").delete()
       .eq("community_id", communityId).eq("event_id", eventId).eq("user_id", profile.id);
-    if (error) return { error: "Couldn't remove your RSVP. Please try again." };
+    if (error) return { error: "Couldn't cancel your attendance. Please try again." };
   }
   revalidatePath(`/communities/${communityId}`);
   return { saved: true };

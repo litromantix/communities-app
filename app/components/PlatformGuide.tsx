@@ -8,7 +8,7 @@ const steps = [
 
 const features = [
   { label: "Stay in the loop", title: "Updates in one place", text: "Community admins publish announcements for members, so you can catch up on plans and important news when you visit your community." },
-  { label: "Make plans", title: "Events you can join", text: "See the location, date, and time of upcoming community events. RSVP to show you're going, or remove your RSVP if your plans change. Times are shown in Istanbul time." },
+  { label: "Make plans", title: "Events you can join", text: "See the location, date, and time of upcoming community events. Select \"I'm going\" to let others know you'll attend, or \"Cancel attendance\" if your plans change. Times are shown in Istanbul time." },
   { label: "Have a say", title: "A voice for members", text: "Members can raise concerns through removal proposals and voting. Community admins cannot directly remove another member, and votes involving an admin require platform review." },
 ];
 

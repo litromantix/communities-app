@@ -11,7 +11,7 @@ export default async function Events({ communityId, role }: { communityId: strin
         <p className="mt-1 text-sm text-slate-500">Make plans with your community. All times are Istanbul time.</p>
       </div>
       {!role ? (
-        <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600">Join this community to see events and RSVP.</p>
+        <p className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600">Join this community to see events and let others know you&apos;re going.</p>
       ) : error ? (
         <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">{error}</p>
       ) : (

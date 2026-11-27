@@ -82,7 +82,7 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
       <p className="mt-1 text-sm font-medium text-slate-600">Location: {event.location}</p>
       <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-600">{event.description}</p>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-        <p className="text-sm text-slate-500"><span className="font-semibold text-slate-900">{event.going_count}</span> {cancelled ? "previous RSVPs" : "going"}</p>
+        <p className="text-sm text-slate-500"><span className="font-semibold text-slate-900">{event.going_count}</span> {cancelled ? "previously going" : "going"}</p>
         {(!cancelled || event.is_going) && <RsvpControl key={`${event.id}:${event.is_going}:${event.status}`} event={event} />}
       </div>
       {isAdmin && !cancelled && (
@@ -106,8 +106,8 @@ function RsvpControl({ event }: { event: CommunityEvent }) {
   );
   return (
     <form action={action} className="flex flex-col items-start gap-2">
-      <button type="submit" disabled={pending} aria-label={`${event.is_going ? "Remove RSVP for" : "RSVP to"} ${event.title}`} className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${event.is_going ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
-        {pending ? "Updating..." : event.is_going ? "Going - Remove RSVP" : "I am going"}
+      <button type="submit" disabled={pending} aria-label={`${event.is_going ? "Cancel attendance for" : "Mark yourself as going to"} ${event.title}`} className={`rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${event.is_going ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" : "bg-indigo-600 text-white hover:bg-indigo-700"}`}>
+        {pending ? "Updating..." : event.is_going ? "Cancel attendance" : "I'm going"}
       </button>
       <FormError message={state.error} />
     </form>

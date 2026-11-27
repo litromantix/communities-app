@@ -33,8 +33,8 @@ function EventForm({ communityId, event, onSaved, onCancel }: {
         <p id={timeHelp} className="text-xs leading-relaxed text-slate-500">Enter Istanbul local time, even if you are in another time zone. Events must start in the future.</p>
       </fieldset>
       <FormError message={state.error} />
-      <div className="flex items-center gap-3">
-        <button type="button" disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium disabled:opacity-50">Cancel</button>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+        <button type="button" disabled={pending} onClick={onCancel} className="whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium disabled:opacity-50">Cancel</button>
         <SubmitButton pending={pending}>{event ? "Save changes" : "Create event"}</SubmitButton>
       </div>
     </form>

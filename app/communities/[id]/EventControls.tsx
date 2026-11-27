@@ -4,6 +4,7 @@ import { useActionState, useId, useRef, useState } from "react";
 import { saveEvent, cancelEvent, setEventRsvp, type EventState } from "@/app/actions/events";
 import { Field, FormError, SubmitButton } from "@/app/components/AuthCard";
 import { EVENT_TIME_ZONE, eventTimeInput, type CommunityEvent } from "@/lib/events/shared";
+import EventShare from "./EventShare";
 
 const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15";
 
@@ -73,7 +74,7 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
   const date = new Date(event.starts_at);
   const dateText = new Intl.DateTimeFormat("en-GB", { timeZone: EVENT_TIME_ZONE, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
   return (
-    <article className={`min-w-0 rounded-2xl border p-4 sm:p-5 ${cancelled ? "border-slate-200 bg-slate-50" : "border-indigo-100 bg-white"}`}>
+    <article id={`event-${event.id}`} className={`min-w-0 scroll-mt-36 rounded-2xl border p-4 sm:p-5 ${cancelled ? "border-slate-200 bg-slate-50" : "border-indigo-100 bg-white"}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <time dateTime={event.starts_at} className="text-sm font-semibold text-indigo-700">{dateText} - Istanbul</time>
         {cancelled && <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">Cancelled</span>}
@@ -85,6 +86,7 @@ export function EventCard({ event, isAdmin }: { event: CommunityEvent; isAdmin: 
         <p className="text-sm text-slate-500"><span className="font-semibold text-slate-900">{event.going_count}</span> {cancelled ? "previously going" : "going"}</p>
         {(!cancelled || event.is_going) && <RsvpControl key={`${event.id}:${event.is_going}:${event.status}`} event={event} />}
       </div>
+      <EventShare key={`${event.title}:${event.starts_at}:${event.location}:${event.status}`} event={event} />
       {isAdmin && !cancelled && (
         <div className="mt-4">
           <div className="flex gap-2">

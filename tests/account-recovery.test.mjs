@@ -127,6 +127,14 @@ test("proxy allows both signed-out recovery requests and signed-in reset forms",
   for(const signedIn of [true,false])for(const path of ["/forgot-password","/reset-password","/resend-verification"])assert.equal((await proxy(signedIn)(path)).url,null);
 });
 
+test("shared event destinations survive the signed-out login redirect",async()=>{
+  const path="/communities/20000000-0000-4000-8000-000000000002?event=10000000-0000-4000-8000-000000000001";
+  const response=await proxy(false)(path);
+  assert.equal(new URL(response.url).searchParams.get("next"),path);
+  assert.equal(routes.safeNextPath(new URL(response.url).searchParams.get("next")),path);
+  assert.equal(response.headers.get("cache-control"),"private, no-store");
+});
+
 
 test("existing signup uses canonical email redirects even with an untrusted request origin",async()=>{
   const sent=[];

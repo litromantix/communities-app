@@ -105,6 +105,14 @@ Supabase after the migration is applied.
 
 ## Community events
 
+Members can open **Share event** to choose WhatsApp, copy an event-specific link,
+or open their device's share options where supported. Sharing includes the title,
+Istanbul date/time, location, and link, including a cancelled label when relevant.
+Recipients must still sign in and join the community to view its events. Shared
+links keep their event destination through login and scroll to the card when it
+is present in the upcoming feed. Past events and events beyond the next 20 are
+not displayed in that feed. No messages are sent automatically.
+
 Run `0006_events.sql` once after `0005`. Community admins can create and edit
 future events, or cancel them after confirmation. Events have a title,
 description, location, and a start date/time. All dates are entered and displayed

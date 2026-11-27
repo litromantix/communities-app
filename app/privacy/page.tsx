@@ -26,6 +26,7 @@ export default function PrivacyPage() {
           <li>Platform admins can review community requests and moderation history. Members can see a suspended community and its suspension reason.</li>
         </ul>
         <p className="mt-3">App access rules do not prevent authorized database operators from accessing stored records to maintain the service. Do not put sensitive personal information in profiles, posts, or proposals.</p>
+        <p className="mt-3">If you choose to share an event, its title, time, location, and link are included in the message you share through WhatsApp or another app. Recipients still need to sign in and join the community to view the event on this site.</p>
       </section>
       <section>
         <h2>Hosting, authentication, and session cookies</h2>

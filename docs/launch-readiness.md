@@ -76,3 +76,13 @@ Test launching from the home screen, signup/recovery email links, sign-in/out,
 event sharing, the on-screen keyboard, and opening the app again after an update.
 Private pages and mutations require a connection; there is no offline data store
 or queued attendance, voting, or note submission.
+
+## Notification checks
+
+Apply `0013_notifications.sql` after `0012_event_participant_notes.sql`. New activity
+then creates private in-app alerts; older activity is not backfilled. Verify the
+bell, inbox, opening sources, individual read/unread controls, and mark-all with
+multiple accounts. Check a member's announcement/event alerts, an attendee's event
+changes, a participant's private reply, and the organizer's private note alert.
+Verify the former admin cannot read note alerts after handover. Phone push and
+device notification permissions are a separate next stage and are not enabled.

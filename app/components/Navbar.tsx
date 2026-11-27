@@ -4,6 +4,7 @@ import { getCurrentProfile } from "@/lib/profile";
 import { getReviewNotice } from "@/app/actions/governance";
 import NavigationLinks from "./NavigationLinks";
 import ModerationBadge from "./ModerationBadge";
+import NotificationBell from "./NotificationBell";
 
 export default async function Navbar() {
   const profile = await getCurrentProfile();
@@ -24,6 +25,7 @@ export default async function Navbar() {
         <div className="col-start-2 row-start-1 flex items-center gap-1 text-sm sm:gap-3 lg:col-start-3">
           {profile ? (
             <>
+              <NotificationBell key={profile.id}/>
               <Link href="/profile" aria-label="Your profile" className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-slate-100">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">{profile.full_name.charAt(0).toUpperCase()}</span>
                 <span className="hidden max-w-28 truncate font-medium lg:inline">{profile.full_name.split(" ")[0]}</span>

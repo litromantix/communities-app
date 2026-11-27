@@ -23,6 +23,7 @@ export default function PrivacyPage() {
           <li>Signed-in users can read profiles and community memberships. Keep your name, department, and bio appropriate for other students to see. Your email is not displayed as part of your public profile.</li>
           <li>Announcements, events, and attendance responses are available to members of approved communities. Marking yourself as going is linked to your account; it is not anonymous.</li>
           <li>Event questions and preferences sent as a note, and the organizer&apos;s reply, are private to their author and current community admins through the app. You can remove your own note; leaving the community also removes it.</li>
+          <li>Your notification inbox is visible only to you. It stores activity references and read status, with generic messages instead of private note contents. Notifications stop being accessible when you lose permission to view their source.</li>
           <li>Removal proposals, responses, and review notes can be read by community members and platform admins. Individual ballot choices are private through the app, including from admins; a voter can see their own choice.</li>
           <li>Platform admins can review community requests and moderation history. Members can see a suspended community and its suspension reason.</li>
         </ul>

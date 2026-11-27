@@ -35,7 +35,7 @@ export default async function Announcements({ communityId, role }: {
           ) : (
             <div className={role === "admin" ? "mt-6 space-y-6" : "space-y-6"}>
               {announcements.map((announcement) => (
-                <article key={announcement.id} className="border-t border-slate-100 pt-6">
+                <article key={announcement.id} id={`announcement-${announcement.id}`} className="scroll-mt-36 border-t border-slate-100 pt-6">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
                     <span className="font-medium text-indigo-700">{announcement.author?.full_name ?? "Community admin"}</span>
                     <span aria-hidden="true">·</span>

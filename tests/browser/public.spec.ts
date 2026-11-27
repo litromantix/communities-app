@@ -27,6 +27,12 @@ test("signed-out members are sent to login with a return destination", async ({ 
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
 });
 
+test("notifications require sign-in and keep their return destination",async({page})=>{
+  await page.goto("/notifications");
+  await expect(page.getByRole("heading",{name:"Welcome back"})).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("next")).toBe("/notifications");
+});
+
 test("a shared event keeps its destination when sign-in is required", async ({ page }) => {
   const path = "/communities/20000000-0000-4000-8000-000000000002?event=10000000-0000-4000-8000-000000000001";
   await page.goto(path);

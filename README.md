@@ -85,6 +85,30 @@ Android device after deployment. No database migration is needed for PWA support
   ```
 - *Emails → SMTP Settings*: Supabase's built-in email only sends to members of your Supabase organization and is heavily rate-limited. To let real students sign up, connect a custom SMTP provider (e.g. Resend or Brevo).
 
+## In-app notifications
+
+Run `0013_notifications.sql` once after `0012_event_participant_notes.sql`.
+Signed-in users have a notification bell and `/notifications` inbox. The bell
+checks in the background on load, every minute while visible, on focus, and after
+read/unread actions. It adds no notification query to the initial server-rendered navbar.
+Open a notification to mark it read and navigate to its source, mark individual
+items read/unread, or mark all accessible unread notifications read. Older pages
+use a timestamp/ID cursor, with 30 notifications per page.
+
+Database triggers create alerts for new announcements/events, event edits or
+cancellations for attendees, private participant notes for community admins,
+organizer replies for the participant, community requests for platform admins,
+review decisions for creators, and admin-removal cases entering platform review.
+They notify current recipients at the time of the change, exclude authors from
+their own member updates, and do not backfill older activity. Existing pending-work
+badges stay separate from unread counts; reading a request does not resolve it.
+
+RLS checks current source access as well as ownership, so leaving, suspension,
+role changes, and source deletion cannot leave private alerts readable. Alerts
+contain references rather than note bodies. Only read status is client-editable.
+This stage is in-app only: no browser permission prompt or phone push is sent.
+Device subscriptions and background push delivery are the next stage.
+
 ## Platform admins
 
 Platform admins review community requests at `/admin`.

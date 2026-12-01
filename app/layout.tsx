@@ -4,6 +4,8 @@ import Navbar from "./components/Navbar";
 import Link from "next/link";
 import "./globals.css";
 import PwaProvider from "./components/PwaProvider";
+import { Suspense } from "react";
+import NavbarLoading from "./components/NavbarLoading";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh flex flex-col">
         <PwaProvider>
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-5 focus:py-3 focus:text-indigo-700">Skip to content</a>
-        <Navbar />
+        <Suspense fallback={<NavbarLoading />}><Navbar /></Suspense>
         <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </div>

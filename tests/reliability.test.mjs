@@ -28,6 +28,7 @@ test("database failures never masquerade as empty communities or missing members
   const shared = load("lib/communities/shared.ts");
   for (const error of [null, { code: "NETWORK", message: "private database details" }]) {
     const methods = load("lib/communities/index.ts", {
+      react: { cache: fn => fn },
       "@/lib/supabase/server": { createClient: async () => queryClient({ data: null, error }) },
       "./shared": shared,
     });

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 import type { Category, Community, CommunityRole, Member, AdminTransferCandidate } from "./shared";
 
 // Data access for communities (server only). Shared types and helpers that
@@ -62,7 +63,8 @@ export type CommunityDetails = Community & {
 };
 
 // Returns null if it doesn't exist or the viewer isn't allowed to see it.
-export async function getCommunity(id: string): Promise<CommunityDetails | null> {
+// Metadata and page content share this read within one render request only.
+export const getCommunity = cache(async (id: string): Promise<CommunityDetails | null> => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -72,7 +74,7 @@ export async function getCommunity(id: string): Promise<CommunityDetails | null>
     .maybeSingle();
   requireReadable(error);
   return data as CommunityDetails | null;
-}
+});
 
 export async function getMyCommunityRequests(userId: string): Promise<Community[]> {
   const supabase = await createClient();

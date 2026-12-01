@@ -8,10 +8,15 @@ import NavigationLinks from "./NavigationLinks";
 import ModerationBadge from "./ModerationBadge";
 import NotificationBell from "./NotificationBell";
 import SessionSync from "./SessionSync";
+import { Suspense } from "react";
+
+async function ReviewNotice() {
+  const notice = await getReviewNotice();
+  return <ModerationBadge key={`${notice.count}-${notice.unavailable}`} initialCount={notice.count} initialUnavailable={notice.unavailable} />;
+}
 
 export default async function Navbar() {
   const profile = await getCurrentProfile();
-  const reviewQueue = profile?.is_platform_admin ? await getReviewNotice() : null;
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       {profile&&<SessionSync key={profile.id} userId={profile.id}/>}
@@ -24,7 +29,7 @@ export default async function Navbar() {
         <div className="col-span-2 row-start-2 border-t border-slate-100 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:border-0">
           <div className="flex min-w-0 items-center gap-1">
             <NavigationLinks isAdmin={profile?.is_platform_admin ?? false} />
-            {reviewQueue && <ModerationBadge key={`${reviewQueue.count}-${reviewQueue.unavailable}`} initialCount={reviewQueue.count} initialUnavailable={reviewQueue.unavailable} />}
+            {profile?.is_platform_admin && <Suspense fallback={null}><ReviewNotice /></Suspense>}
           </div>
         </div>
         <div className="col-start-2 row-start-1 flex items-center gap-1 text-sm sm:gap-3 lg:col-start-3">

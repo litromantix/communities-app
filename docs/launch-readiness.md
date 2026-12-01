@@ -1,6 +1,57 @@
 # Launch readiness
 
-Review date: 26 November 2026.
+Latest launch review: 1 December 2026.
+
+## Production check before the LinkedIn pilot
+
+Checked `https://communities-app-omega.vercel.app` directly:
+
+- All 48 desktop/mobile browser checks passed on the deployed website. Coverage
+  includes public pages, 320-pixel layouts, keyboard navigation, protected-page
+  redirects, delayed navigation, install resources, worker activation, offline
+  recovery, and rejection of unauthorized push delivery requests.
+- All 166 Node/database tests passed; ESLint passed; the production dependency
+  audit reported no known vulnerabilities at review time.
+- Anonymous requests to profiles and memberships returned no rows. Announcement,
+  event, attendance, participant-note, notification, device, and delivery tables
+  denied anonymous reads. These checks used only the public anonymous key.
+- The deployed browser configuration matches the Supabase project inspected.
+  Email signup is enabled, signup is not disabled, and email confirmation is
+  required. Public Auth settings do not establish SMTP configuration or actual
+  email delivery.
+- Production support email links are configured and do not use the test contact.
+  Rules, privacy information, and installation instructions are reachable before
+  sign-in.
+- Locally configured server-secret values were absent from the public home-page
+  HTML and its ten initial JavaScript assets. This is a scoped asset check, not
+  a complete security audit.
+- The owner reported successful real-device push delivery and better navigation
+  after moving Vercel functions to match the Supabase Sydney region. This was
+  user verification, not an automated signed-in phone test.
+
+The initial deployed navigation test assumed a one-second preload and failed
+intermittently. It now waits for the actual public home-page preload and checks
+navigation while its response is held; the complete live suite passed afterward.
+
+Before posting broadly, have one student outside the Supabase project team sign
+up with a fresh Bilkent address, receive the confirmation email, follow the link,
+and join a community. Browser checks did not create accounts, send emails, or
+exercise signed-in production mutations. The earlier multi-account checks below
+remain the manual checklist for admin handover, voting, and moderation.
+
+To repeat anonymous checks against a deployment in PowerShell:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL = 'chrome'
+$env:PLAYWRIGHT_BASE_URL = 'https://communities-app-omega.vercel.app'
+npm run test:browser
+```
+
+Remove `PLAYWRIGHT_BASE_URL` from the terminal environment to return to local
+production-build testing. Deployed checks use a temporary browser profile and
+do not enroll devices or submit valid signup/recovery forms.
+
+## Earlier implementation review (26 November 2026)
 
 The app has community discovery, university email authentication, memberships,
 announcements, events and RSVPs, community settings, admin transfer, member

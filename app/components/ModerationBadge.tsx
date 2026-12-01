@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getReviewNotice } from "@/app/actions/governance";
+import { getReviewNotice } from "@/lib/notices/client";
 
 export default function ModerationBadge({ initialCount, initialUnavailable }: {
   initialCount: number;
@@ -25,9 +25,8 @@ export default function ModerationBadge({ initialCount, initialUnavailable }: {
     const timer = setInterval(refresh, 60000);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
-    // Shared layouts can stay mounted through navigation. Check again on mount
-    // and use the server count as the immediate first paint.
-    void refresh();
+    // The server just supplied a fresh count; subsequent focus/timer checks
+    // keep the persistent layout current without repeating the initial read.
     return () => { disposed = true; clearInterval(timer); document.removeEventListener("visibilitychange", refresh); window.removeEventListener("focus", refresh); };
   }, []);
   return (

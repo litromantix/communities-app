@@ -101,7 +101,7 @@ test("review badge shows pending numbers on the main navigation and links to all
     react: React,
     "react/jsx-runtime": jsxRuntime,
     "next/link": { default: props => React.createElement("a", props) },
-    "@/app/actions/governance": { getReviewNotice: async () => ({count:0,unavailable:false}) },
+    "@/lib/notices/client": { getReviewNotice: async () => ({count:0,unavailable:false}) },
   });
   const render = (count, unavailable = false) => renderToStaticMarkup(React.createElement(Badge,{initialCount:count,initialUnavailable:unavailable}));
   assert.doesNotMatch(render(0), /<a /);

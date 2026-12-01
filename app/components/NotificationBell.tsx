@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {getNotificationNotice} from "@/app/actions/notifications";
+import {getNotificationNotice} from "@/lib/notices/client";
 
 export default function NotificationBell(){
   const [notice,setNotice]=useState<{count:number;unavailable:boolean}>({count:0,unavailable:false});

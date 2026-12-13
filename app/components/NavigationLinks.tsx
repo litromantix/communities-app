@@ -7,6 +7,7 @@ export default function NavigationLinks({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const links = [
     { href: "/communities", label: "Explore" },
+    { href: "/courses", label: "Courses" },
     { href: "/communities/new", label: "Create community" },
     ...(isAdmin ? [{ href: "/admin", label: "Review requests" }] : []),
   ];

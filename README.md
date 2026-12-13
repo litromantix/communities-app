@@ -2,6 +2,20 @@
 
 A community platform for Bilkent University students. Built with Next.js and Supabase.
 
+## Course exam-score sharing
+
+Run `0015_course_scores.sql` once after `0014`. The **Courses** navigation item
+opens student-created spaces grouped by course code, semester/year, and optional
+section. Students at the same university can join, add exams with a fixed maximum,
+and voluntarily share, edit, or remove their own numeric exam scores. Shared
+scores show the student's profile name to everyone who joins that course space.
+Enrollment and scores are self-reported, not verified university records.
+
+Joining does not require sharing a score. Leaving removes the student's scores.
+Courses are separate from communities: there is no course-admin role, approval
+queue, automatic community enrollment, grade notification, or letter-grade/GPA
+feature. See [course setup and testing](docs/course-scores.md).
+
 ## Validation and launch status
 
 Run `npm test`, `npm run lint`, and `npm run build` before pushing changes.

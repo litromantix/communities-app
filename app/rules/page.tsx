@@ -25,6 +25,10 @@ export default function RulesPage() {
         </ul>
       </section>
       <section>
+        <h2>Share exam scores responsibly</h2>
+        <p>Sharing a score is optional. Only submit your own scores, be honest, and never pressure another student to share. Named scores are visible to members of the course space; do not repost classmates&apos; scores elsewhere without permission. Course spaces and their statistics are student-created and are not official university records.</p>
+      </section>
+      <section>
         <h2>Members have a voice</h2>
         <p>Community admins manage community details, announcements, and events. They cannot directly remove another member. Members can propose removal with a reason, and the affected person can respond.</p>
         <p className="mt-3">Voting lasts 72 hours. Removal needs support from more than half of the eligible members recorded when the proposal opens, excluding the affected person. Not voting does not lower that threshold. Individual choices are private in the app; totals appear after voting closes.</p>

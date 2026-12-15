@@ -30,31 +30,31 @@ export default function AnnouncementForm({ communityId, announcement, onSaved, o
   );
 
   return (
-    <form action={action} className="space-y-4 rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4 sm:p-5">
+    <form action={action} className="space-y-4 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/40 p-4 sm:p-5">
       <div>
-        <h3 className="font-semibold text-slate-900">{announcement ? "Edit announcement" : "Share an update"}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500">Announcements are visible to community members.</p>
+        <h3 className="font-semibold text-slate-900 dark:text-slate-50">{announcement ? "Edit announcement" : "Share an update"}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Announcements are visible to community members.</p>
       </div>
       <fieldset disabled={pending} className="min-w-0 space-y-4 disabled:opacity-70">
         <Field label="Title" name="title" required minLength={3} maxLength={ANNOUNCEMENT_TITLE_MAX} autoFocus={Boolean(announcement)}
           placeholder="e.g. Welcome to the community!" value={title}
           onChange={(event) => setTitle(event.target.value)} />
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">Message</span>
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Message</span>
           <textarea name="body" required maxLength={ANNOUNCEMENT_BODY_MAX} rows={5}
             placeholder="Share news, plans, or something members should know."
             value={body} onChange={(event) => setBody(event.target.value)}
             aria-describedby={countId}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15" />
+            className="mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15" />
         </label>
-        <p id={countId} className="text-right text-xs tabular-nums text-slate-500">{body.length.toLocaleString("en-US")} / {ANNOUNCEMENT_BODY_MAX.toLocaleString("en-US")}</p>
+        <p id={countId} className="text-right text-xs tabular-nums text-slate-500 dark:text-slate-400">{body.length.toLocaleString("en-US")} / {ANNOUNCEMENT_BODY_MAX.toLocaleString("en-US")}</p>
       </fieldset>
       <FormError message={state.error} />
       {state.published && !pending && (
-        <p role="status" className="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-700">Announcement published.</p>
+        <p role="status" className="rounded-xl bg-emerald-50 dark:bg-emerald-950 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-300">Announcement published.</p>
       )}
       <div className="flex items-center gap-3">
-        {onCancel && <button type="button" disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 disabled:opacity-50">Cancel</button>}
+        {onCancel && <button type="button" disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm font-medium text-slate-600 dark:text-slate-300 disabled:opacity-50">Cancel</button>}
         <SubmitButton pending={pending}>{announcement ? "Save changes" : "Publish announcement"}</SubmitButton>
       </div>
     </form>

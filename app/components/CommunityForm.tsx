@@ -11,7 +11,7 @@ const ICONS = [
 ];
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/15";
+  "mt-1.5 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-950/50 px-3.5 py-2.5 outline-none transition focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-4 focus:ring-indigo-500/15";
 
 export default function CommunityForm({ categories, community }: {
   categories: Category[];
@@ -34,10 +34,10 @@ export default function CommunityForm({ categories, community }: {
 
   return (
     <form action={action} className="space-y-6">
-      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Community details</h2><span className="text-xs font-medium text-slate-500">Live preview</span></div>
-      <div className="overflow-hidden rounded-2xl border border-slate-200">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Community details</h2><span className="text-xs font-medium text-slate-500 dark:text-slate-400">Live preview</span></div>
+      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
         <div className={`relative h-20 bg-gradient-to-br ${COMMUNITY_COLORS[color]}`}>
-          <div className="absolute -bottom-6 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white text-2xl shadow-md ring-4 ring-white">
+          <div className="absolute -bottom-6 left-4 flex h-12 w-12 items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-2xl shadow-md ring-4 ring-white dark:ring-slate-900">
             {icon}
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function CommunityForm({ categories, community }: {
         />
 
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">Description</span>
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Description</span>
           <textarea
             name="description"
             required
@@ -74,7 +74,7 @@ export default function CommunityForm({ categories, community }: {
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium text-slate-700">Category</span>
+          <span className="text-sm font-medium text-slate-700 dark:text-slate-200">Category</span>
           <select
             name="category"
             required
@@ -102,7 +102,7 @@ export default function CommunityForm({ categories, community }: {
         />
 
         <fieldset>
-          <legend className="text-sm font-medium text-slate-700">Icon</legend>
+          <legend className="text-sm font-medium text-slate-700 dark:text-slate-200">Icon</legend>
           <input type="hidden" name="icon" value={icon} />
           <div className="mt-2 flex flex-wrap gap-2">
             {icons.map((i) => (
@@ -113,8 +113,8 @@ export default function CommunityForm({ categories, community }: {
                 aria-label={`Choose ${i} icon`}
                 aria-pressed={icon === i}
                 className={`flex h-11 w-11 items-center justify-center rounded-xl border text-xl transition ${icon === i
-                    ? "border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/30"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-950 ring-2 ring-indigo-500/30"
+                    : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
                   }`}
               >
                 {i}
@@ -124,7 +124,7 @@ export default function CommunityForm({ categories, community }: {
         </fieldset>
 
         <fieldset>
-          <legend className="text-sm font-medium text-slate-700">Colour</legend>
+          <legend className="text-sm font-medium text-slate-700 dark:text-slate-200">Colour</legend>
           <input type="hidden" name="color" value={color} />
           <div className="mt-2 flex flex-wrap gap-3">
             {Object.entries(COMMUNITY_COLORS).map(([key, gradient]) => (
@@ -134,7 +134,7 @@ export default function CommunityForm({ categories, community }: {
                 onClick={() => setColor(key)}
                 aria-label={key}
                 aria-pressed={color === key}
-                className={`h-11 w-11 rounded-full bg-gradient-to-br ${gradient} transition ${color === key ? "ring-2 ring-slate-900 ring-offset-2" : "hover:scale-110"
+                className={`h-11 w-11 rounded-full bg-gradient-to-br ${gradient} transition ${color === key ? "ring-2 ring-slate-900 dark:ring-slate-100 ring-offset-2 dark:ring-offset-slate-900" : "hover:scale-110"
                   }`}
               />
             ))}
@@ -142,9 +142,9 @@ export default function CommunityForm({ categories, community }: {
         </fieldset>
 
       </fieldset>
-      <p className="border-t border-slate-100 pt-5 text-sm leading-relaxed text-slate-500">{community ? "Saved changes appear immediately on your community page and in Explore." : "Your community stays private until a platform admin approves it."}</p>
+      <p className="border-t border-slate-100 dark:border-slate-800 pt-5 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{community ? "Saved changes appear immediately on your community page and in Explore." : "Your community stays private until a platform admin approves it."}</p>
       {!categories.length && <FormError message="Categories couldn't be loaded. Refresh the page before saving." />}
-      {saved && !pending && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Community settings saved.</p>}
+      {saved && !pending && <p role="status" className="rounded-xl bg-emerald-50 dark:bg-emerald-950 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">Community settings saved.</p>}
       <FormError message={state.error} />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {categories.length > 0 && <SubmitButton pending={pending}>{community ? "Save changes" : "Submit for approval"}</SubmitButton>}

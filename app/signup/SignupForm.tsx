@@ -18,11 +18,11 @@ export default function SignupForm() {
           We sent a verification link to <strong>{state.sentTo}</strong>.
           Click it to activate your account.
         </p>
-        <p className="text-slate-500">
+        <p className="text-slate-500 dark:text-slate-400">
           Can&apos;t find it? Check your spam or junk folder.
         </p>
-        <p><Link href="/resend-verification" className="font-medium text-indigo-600 hover:underline">Request another verification link</Link></p>
-        <p><Link href="/login" className="font-medium text-indigo-600 hover:underline">Back to log in</Link></p>
+        <p><Link href="/resend-verification" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Request another verification link</Link></p>
+        <p><Link href="/login" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Back to log in</Link></p>
       </div>
     );
   }
@@ -56,10 +56,10 @@ export default function SignupForm() {
       />
       <FormError message={state.error} />
       <SubmitButton pending={pending}>Create account</SubmitButton>
-      <p className="text-sm leading-relaxed text-slate-500">Please read our <Link href="/rules" className="font-medium text-indigo-600 underline underline-offset-4">community rules</Link> and <Link href="/privacy" className="font-medium text-indigo-600 underline underline-offset-4">privacy information</Link> before joining.</p>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">Please read our <Link href="/rules" className="font-medium text-indigo-600 dark:text-indigo-400 underline underline-offset-4">community rules</Link> and <Link href="/privacy" className="font-medium text-indigo-600 dark:text-indigo-400 underline underline-offset-4">privacy information</Link> before joining.</p>
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-indigo-600 hover:underline">
+        <Link href="/login" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
           Log in
         </Link>
       </p>

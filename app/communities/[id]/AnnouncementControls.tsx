@@ -29,13 +29,13 @@ export default function AnnouncementControls({ communityId, announcement }: {
         <button ref={editButton} type="button" disabled={mode !== "idle"} aria-expanded={mode === "edit"} aria-controls={mode === "edit" ? panelId : undefined}
           onClick={() => { setSaved(false); setMode("edit"); }}
           aria-label={`Edit announcement: ${announcement.title}`}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50 disabled:opacity-40">Edit</button>
+          className="rounded-lg px-3 py-2 text-sm font-medium text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950 disabled:opacity-40">Edit</button>
         <button ref={deleteButton} type="button" disabled={mode !== "idle"} aria-expanded={mode === "delete"} aria-controls={mode === "delete" ? panelId : undefined}
           onClick={() => { setSaved(false); setMode("delete"); }}
           aria-label={`Delete announcement: ${announcement.title}`}
-          className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-40">Delete</button>
+          className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950 disabled:opacity-40">Delete</button>
       </div>
-      {saved && <p role="status" className="mt-2 text-sm text-emerald-700">Announcement updated.</p>}
+      {saved && <p role="status" className="mt-2 text-sm text-emerald-700 dark:text-emerald-300">Announcement updated.</p>}
       {mode !== "idle" && (
         <div id={panelId} className="mt-3">
           {mode === "edit" ? (
@@ -59,12 +59,12 @@ function DeleteConfirmation({ communityId, announcementId, onCancel }: {
   );
   const headingId = useId();
   return (
-    <form action={action} aria-labelledby={headingId} className="space-y-3 rounded-2xl border border-red-200 bg-red-50/50 p-4">
-      <p id={headingId} className="font-semibold text-slate-900">Delete this announcement?</p>
-      <p className="text-sm text-slate-600">It will be removed for all members. This can&apos;t be undone.</p>
+    <form action={action} aria-labelledby={headingId} className="space-y-3 rounded-2xl border border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-950/50 p-4">
+      <p id={headingId} className="font-semibold text-slate-900 dark:text-slate-50">Delete this announcement?</p>
+      <p className="text-sm text-slate-600 dark:text-slate-300">It will be removed for all members. This can&apos;t be undone.</p>
       <FormError message={state.error} />
       <div className="flex flex-wrap gap-3">
-        <button type="button" autoFocus disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 disabled:opacity-50">Keep announcement</button>
+        <button type="button" autoFocus disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 disabled:opacity-50">Keep announcement</button>
         <button type="submit" disabled={pending} className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">{pending ? "Deleting…" : "Delete announcement"}</button>
       </div>
     </form>

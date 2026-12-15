@@ -34,7 +34,7 @@ export default function ModerationBadge({ initialCount, initialUnavailable }: {
       {(notice.count > 0 || notice.unavailable) && (
         <Link href="/admin" aria-label={notice.unavailable ? "Review requests: notification count may be incomplete" : `${notice.count >= 50 ? "At least " : ""}${notice.count} review requests pending`}
           title={notice.unavailable ? "Could not check all requests. Open platform moderation to refresh." : "Pending community requests and admin-removal reviews"}
-          className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold ${notice.unavailable ? "bg-amber-100 text-amber-900" : "bg-red-600 text-white"}`}>
+          className={`inline-flex min-h-8 min-w-8 items-center justify-center rounded-full px-2.5 py-1 text-xs font-bold ${notice.unavailable ? "bg-amber-100 dark:bg-amber-900 text-amber-900 dark:text-amber-200" : "bg-red-600 text-white"}`}>
           {notice.count > 0 ? notice.count >= 50 ? "50+" : notice.count : "!"}
         </Link>
       )}

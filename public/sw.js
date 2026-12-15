@@ -1,7 +1,7 @@
 /* Cache only static fallback assets, never app HTML, RSC, API responses or
    mutations. Bump this version when icons or the offline page change. */
 const CACHE_PREFIX = "bilkent-comms-pwa-";
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
 const OFFLINE_URL = "/offline.html";
 const PUBLIC_ASSETS = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"];
 self.addEventListener("install", event => {

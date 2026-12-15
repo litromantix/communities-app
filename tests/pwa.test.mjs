@@ -10,7 +10,7 @@ function worker({offline=false}={}){
   const self={location:{origin:"https://comms.example"},registration:{showNotification:async(...args)=>alerts.push(args)},clients:{claim:async()=>{claimed++;},matchAll:async()=>[],openWindow:async url=>opened.push(url)},skipWaiting:async()=>{skipped++;},addEventListener:(name,fn)=>{handlers[name]=fn;}};
   class PublicRequest{constructor(url,options){this.url=new URL(url,self.location.origin).href;Object.assign(this,options);}}
   vm.runInNewContext(fs.readFileSync("public/sw.js","utf8"),{self,URL,Request:PublicRequest,Response,
-    caches:{open:async()=>cache,keys:async()=>["bilkent-comms-pwa-v0","bilkent-comms-pwa-v1","another-app"],delete:async name=>deleted.push(name)},
+    caches:{open:async()=>cache,keys:async()=>["bilkent-comms-pwa-v0","bilkent-comms-pwa-v1","bilkent-comms-pwa-v2","another-app"],delete:async name=>deleted.push(name)},
     fetch:async request=>{fetches.push(request);if(offline)throw new Error("offline");return new Response("Private response for this user");},
   });
   async function lifecycle(name,data){let promise;handlers[name]({data,waitUntil:value=>{promise=value;}});await promise;}
@@ -27,7 +27,7 @@ test("PWA installation caches only public fallback files without credentials",as
   assert.equal(s.counts().skipped,0);
 });
 test("activation deletes only older app caches and updates activate on explicit approval",async()=>{
-  const s=worker();await s.lifecycle("activate");assert.deepEqual(s.deleted,["bilkent-comms-pwa-v0"]);assert.equal(s.counts().claimed,1);
+  const s=worker();await s.lifecycle("activate");assert.deepEqual(s.deleted,["bilkent-comms-pwa-v0","bilkent-comms-pwa-v1"]);assert.equal(s.counts().claimed,1);
   await s.lifecycle("message",{type:"unrelated"});assert.equal(s.counts().skipped,0);
   await s.lifecycle("message",{type:"SKIP_WAITING"});assert.equal(s.counts().skipped,1);
 });

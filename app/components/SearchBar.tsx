@@ -10,7 +10,7 @@ export default function SearchBar({
   return (
     <Form action="/communities">
       {category && <input type="hidden" name="category" value={category} />}
-      <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 pl-3 shadow-sm sm:pl-5 focus-within:ring-2 focus-within:ring-indigo-500">
+      <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 pl-3 shadow-sm sm:pl-5 focus-within:ring-2 focus-within:ring-indigo-500">
         <svg
           aria-hidden
           viewBox="0 0 24 24"

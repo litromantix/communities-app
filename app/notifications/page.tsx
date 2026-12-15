@@ -25,16 +25,16 @@ export default async function NotificationsPage({searchParams}:PageProps<"/notif
   const formatter=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Istanbul",dateStyle:"medium",timeStyle:"short",hourCycle:"h23"});
   return <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 className="text-3xl font-bold tracking-tight">Notifications</h1><p className="mt-3 text-sm leading-relaxed text-slate-500">Community updates, private replies, and requests that need your attention. Times are Istanbul time.</p></div>
+      <div><h1 className="text-3xl font-bold tracking-tight">Notifications</h1><p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Community updates, private replies, and requests that need your attention. Times are Istanbul time.</p></div>
       {!error&&items.length>0&&<MarkAllRead/>}
     </div>
     {!before&&<PushControls configured={pushConfigured()} publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY??""}/>}
-    {before&&<Link href="/notifications" className="mt-5 inline-block py-2 text-sm font-medium text-indigo-700">Back to latest notifications</Link>}
+    {before&&<Link href="/notifications" className="mt-5 inline-block py-2 text-sm font-medium text-indigo-700 dark:text-indigo-300">Back to latest notifications</Link>}
     <div className="mt-7 space-y-4">
-      {error?<div role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900"><p>{error}</p>{valid?<RefreshInbox/>:<Link href="/notifications" className="mt-3 inline-block font-semibold underline">Latest notifications</Link>}</div>
-        :items.length===0?<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center"><h2 className="font-semibold">{before?"No older notifications":"You're all caught up"}</h2><p className="mt-2 text-sm text-slate-500">New community activity and replies will appear here.</p></div>
+      {error?<div role="alert" className="rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950 p-5 text-sm text-amber-900 dark:text-amber-200"><p>{error}</p>{valid?<RefreshInbox/>:<Link href="/notifications" className="mt-3 inline-block font-semibold underline">Latest notifications</Link>}</div>
+        :items.length===0?<div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center"><h2 className="font-semibold">{before?"No older notifications":"You're all caught up"}</h2><p className="mt-2 text-sm text-slate-500 dark:text-slate-400">New community activity and replies will appear here.</p></div>
         :items.map(item=><NotificationItem key={`${item.id}:${item.read_at??"unread"}`} item={item} dateText={`${formatter.format(new Date(item.created_at))} · Istanbul`}/>)}
     </div>
-    {!error&&rows.length>30&&last&&<Link href={`/notifications?before=${encodeURIComponent(last.created_at)}&id=${last.id}`} className="mt-6 inline-block rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-indigo-700">Older notifications</Link>}
+    {!error&&rows.length>30&&last&&<Link href={`/notifications?before=${encodeURIComponent(last.created_at)}&id=${last.id}`} className="mt-6 inline-block rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 py-3 text-sm font-medium text-indigo-700 dark:text-indigo-300">Older notifications</Link>}
   </main>;
 }

@@ -37,13 +37,13 @@ export default function LoginForm({
       />
       <FormError message={state.error} />
       <div className="flex flex-wrap justify-between gap-3 text-sm">
-        <Link href="/forgot-password" className="font-medium text-indigo-600 hover:underline">Forgot password?</Link>
-        <Link href="/resend-verification" className="font-medium text-indigo-600 hover:underline">Resend verification</Link>
+        <Link href="/forgot-password" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Forgot password?</Link>
+        <Link href="/resend-verification" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Resend verification</Link>
       </div>
       <SubmitButton pending={pending}>Log in</SubmitButton>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
         New here?{" "}
-        <Link href="/signup" className="font-medium text-indigo-600 hover:underline">
+        <Link href="/signup" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
           Create an account
         </Link>
       </p>

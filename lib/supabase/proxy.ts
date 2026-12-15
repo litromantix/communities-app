@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthPage, isPublicPath } from "@/lib/auth/routes";
 import { SESSION_COOKIE_OPTIONS } from "./session-options";
+import { THEME_BOOTSTRAP, THEME_FALLBACK_CSS } from "@/lib/theme";
 
 // Refreshes the Supabase session cookie and redirects signed-out users away
 // from pages that require an account.
@@ -52,7 +53,7 @@ export async function updateSession(request: NextRequest) {
   // a returning user to the login form or admitting an unverified session.
   if (error && ((error.status ?? 0) >= 500 || error.status === 429 || error.name === "AuthRetryableFetchError")) {
     const unavailable = new NextResponse(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try again | Bilkent Comms</title></head><body style="margin:0;padding:24px;background:#f7f8fc;color:#0f172a;font:16px/1.6 system-ui,sans-serif"><main style="max-width:440px;margin:15vh auto"><h1>We couldn't check your sign-in</h1><p>There may be a temporary connection problem. Please try again in a moment.</p><button onclick="location.reload()" style="border:0;border-radius:12px;background:#4f46e5;color:white;padding:14px 20px;font:inherit;cursor:pointer">Try again</button></main></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try again | Bilkent Comms</title><style>${THEME_FALLBACK_CSS}</style><script>${THEME_BOOTSTRAP}</script></head><body style="margin:0;padding:24px;background:var(--background);color:var(--foreground);font:16px/1.6 system-ui,sans-serif"><main style="max-width:440px;margin:15vh auto"><h1>We couldn't check your sign-in</h1><p>There may be a temporary connection problem. Please try again in a moment.</p><button onclick="location.reload()" style="border:0;border-radius:12px;background:#4f46e5;color:white;padding:14px 20px;font:inherit;cursor:pointer">Try again</button></main></body></html>`,
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store", "Retry-After": "5" } },
     );
     response.cookies.getAll().forEach(cookie => unavailable.cookies.set(cookie));

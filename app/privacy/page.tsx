@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy | Bilkent Comms" };
 
 export default function PrivacyPage() {
   return (
-    <InformationPage title="Privacy information" description="How Bilkent Comms uses account and community information, and who can see it. Updated 13 December 2026.">
+    <InformationPage title="Privacy information" description="How Bilkent Comms uses account and community information, and who can see it. Updated 15 December 2026.">
       <section>
         <h2>Information stored by the app</h2>
         <ul>
@@ -36,6 +36,7 @@ export default function PrivacyPage() {
         <h2>Hosting, authentication, and session cookies</h2>
         <p>The app is hosted on Vercel and uses Supabase for authentication and database storage. Authentication emails are sent using the email service configured for the project. These providers process information needed to deliver the service and may retain operational logs.</p>
         <p className="mt-3">Persistent Supabase session cookies keep you signed in across visits and refresh your session without storing your password. Logging out ends the session on the current browser or app; other devices stay signed in. Browser data removal, revoked sessions, and authentication-provider limits can still require a new login. The app does not currently include advertising trackers or a separate analytics integration.</p>
+        <p className="mt-3">Your light or dark theme preference is stored in this browser, separately from your account. Without a saved choice, the app follows your device&apos;s color setting.</p>
         <p className="mt-3">The installable app stores its icons and a generic offline page on your device. Its offline cache does not store profiles, community content, event notes, or account actions.</p>
         <p className="mt-3">If you enable phone notifications, we store this device&apos;s push subscription and associate it with your signed-in session. Your browser&apos;s push provider processes encrypted delivery messages. Phone previews are generic and do not include community names or private notes. You can disable this device in Notifications; logging out also removes its enrollment. Delivery is best effort and may be delayed by your device or browser.</p>
       </section>

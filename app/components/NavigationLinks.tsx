@@ -20,7 +20,7 @@ export default function NavigationLinks({ isAdmin }: { isAdmin: boolean }) {
           : pathname === href;
         return (
           <Link key={href} href={href} aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}>
+            className={`shrink-0 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active ? "bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300" : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-50"}`}>
             {label}
           </Link>
         );

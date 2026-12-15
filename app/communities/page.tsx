@@ -32,7 +32,7 @@ export default async function CommunitiesPage({
   const chip = (active: boolean) =>
     `shrink-0 whitespace-nowrap rounded-xl border px-4 py-2.5 text-sm font-medium transition ${active
       ? "border-indigo-600 bg-indigo-600 text-white"
-      : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700"
+      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-700 dark:hover:text-indigo-300"
     }`;
 
   return (
@@ -40,19 +40,19 @@ export default async function CommunitiesPage({
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-3xl font-bold sm:text-4xl tracking-tight">Explore communities</h1>
-          <p className="mt-1 text-slate-500">
+          <p className="mt-1 text-slate-500 dark:text-slate-400">
             Find your people among Bilkent&apos;s communities.
           </p>
         </div>
         <Link
           href="/communities/new"
-          className="self-start rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 sm:self-auto"
+          className="self-start rounded-xl bg-slate-900 dark:bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 dark:hover:bg-indigo-700 sm:self-auto"
         >
           + Create community
         </Link>
       </div>
 
-      <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white/70 p-3 sm:p-5">
+      <div className="mt-8 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 p-3 sm:p-5">
         <div>
           <SearchBar defaultValue={q} category={category ?? undefined} />
         </div>
@@ -70,16 +70,16 @@ export default async function CommunitiesPage({
         </nav>
       </div>
 
-      <p className="mb-5 mt-8 text-sm text-slate-500">
+      <p className="mb-5 mt-8 text-sm text-slate-500 dark:text-slate-400">
         {communities.length} {communities.length === 1 ? "community" : "communities"}
         {q && (
           <>
-            {" "}matching <span className="font-medium text-slate-900">&ldquo;{q}&rdquo;</span>
+            {" "}matching <span className="font-medium text-slate-900 dark:text-slate-50">&ldquo;{q}&rdquo;</span>
           </>
         )}
         {activeCategory && (
           <>
-            {" "}in <span className="font-medium text-slate-900">{activeCategory.name}</span>
+            {" "}in <span className="font-medium text-slate-900 dark:text-slate-50">{activeCategory.name}</span>
           </>
         )}
       </p>
@@ -89,7 +89,7 @@ export default async function CommunitiesPage({
       ) : (
         <EmptyState title="No communities found">
           Try a different search, or{" "}
-          <Link href="/communities/new" className="font-medium text-indigo-600 hover:underline">
+          <Link href="/communities/new" className="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
             start your own
           </Link>
           .

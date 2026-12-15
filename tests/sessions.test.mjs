@@ -72,6 +72,7 @@ test("temporary Auth errors return a private retry page without redirecting to l
   }
   for(const error of [{status:503},{status:429},{name:"AuthRetryableFetchError"}]){
     const proxy=load("lib/supabase/proxy.ts",{
+      "@/lib/theme":load("lib/theme.ts"),
       "next/server":{NextResponse},"@/lib/auth/routes":{},"./session-options":policy,
       "@supabase/ssr":{createServerClient:(_url,_key,{cookies})=>({auth:{getClaims:async()=>{cookies.setAll([{name:"session",value:"renewed",options:{maxAge:400*86400}}],{"Cache-Control":"private, no-store"});return{data:null,error};}}})},
     },{process:{env}});

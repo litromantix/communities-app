@@ -52,10 +52,8 @@ export default async function CommunitiesPage({
         </Link>
       </div>
 
-      <div className="mt-8 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-slate-900/70 p-3 sm:p-5">
-        <div>
-          <SearchBar defaultValue={q} category={category ?? undefined} />
-        </div>
+      <div className="mt-8">
+        <SearchBar defaultValue={q} category={category ?? undefined} />
 
         <nav aria-label="Filter by category" className="mt-4 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap">
           <Link href={categoryHref()} aria-current={!category ? "true" : undefined} className={chip(!category)}>

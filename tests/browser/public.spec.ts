@@ -21,6 +21,26 @@ test("keyboard users can skip navigation", async ({ page }) => {
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
+for (const theme of ["light", "dark"]) {
+  test(`search has one focus frame in ${theme} mode`, async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem("bilkent-comms-theme", value), theme);
+    await page.goto("/");
+    const input = page.getByRole("searchbox", { name: "Search communities" });
+    const submit = page.getByRole("button", { name: "Search", exact: true });
+    const field = page.locator("[data-search-field]");
+    const restingShadow = await field.evaluate(element => getComputedStyle(element).boxShadow);
+    await input.click();
+    await page.keyboard.press("Tab");
+    await expect(submit).toBeFocused();
+    // The submit button keeps the ordinary keyboard outline.
+    await expect(submit).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Shift+Tab");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS("outline-style", "none");
+    expect(await field.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe(restingShadow);
+  });
+}
+
 test("signed-out members are sent to login with a return destination", async ({ page }) => {
   await page.goto("/communities");
   await expect(page).toHaveURL(/\/login\?next=/);

@@ -40,6 +40,11 @@ body {
   outline-offset: 4px;
 }
 
+/* The composite search field already has a focus ring around the whole bar. */
+[data-search-field] input:focus-visible {
+  outline: none;
+}
+
 button:not(:disabled), select {
   cursor: pointer;
 }

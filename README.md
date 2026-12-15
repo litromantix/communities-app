@@ -133,11 +133,21 @@ redirecting to login as if the user had signed out. Actual invalid sessions
 still require authentication. **Log out** uses local scope so it does not end
 separate sessions on other devices.
 
-In Supabase Authentication's session settings, check that **inactivity timeout**,
-**time-boxed sessions**, or **single-session restrictions** are not configured to
-end sessions sooner than intended. These hosted settings cannot be overridden by
-cookie duration. Keep refresh-token rotation enabled and keep normal access-token
-expiry; increasing JWT lifetime is not the solution to persistent sign-in.
+The intended behavior is to stay signed in after **at least 10 days away**, on
+the same browser or installed app, while the session is still valid. Regression
+tests use the real SSR SDK with cookies stored 11 days earlier and an expired
+access token; a mocked Auth server rotates the refresh token without another
+password entry. They also verify that a revoked refresh token cannot restore
+access. These tests do not establish the live project's hosted configuration.
+
+In the **Frankfurt** project's **Authentication → Sessions** settings (where
+available), leave **Inactivity timeout** and **Time-box user sessions** disabled
+for unlimited duration, or set each to at least **240 hours / 864000 seconds**.
+Keep **Single session per user** disabled so signing in on another device does
+not end the first session. Supabase Free uses unlimited sessions by default;
+these configurable limits require Pro or above. Hosted settings cannot be
+overridden by cookie duration. Keep refresh-token rotation enabled and the
+normal one-hour access-token expiry; do not set JWT expiry to ten days.
 Use the same production domain consistently. Safari and the installed iPhone app
 can have separate storage and may each require an initial login. Clearing browser
 data or using private browsing also affects persistence. No migration is needed.

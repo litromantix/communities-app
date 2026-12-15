@@ -29,16 +29,23 @@ test("browser and server use the same long-lived cookie policy and the browser e
   assert.equal(captured[0][2].auth.detectSessionInUrl,false);
 });
 
-test("real SSR SDK renews an expired access token and a new server client reuses the persisted session",async()=>{
+for(const {daysAway,revoked} of [{daysAway:0,revoked:false},{daysAway:11,revoked:false},{daysAway:11,revoked:true}])
+test(`real SSR SDK ${revoked ? "rejects revoked refresh tokens" : "restores a persisted session"} after ${daysAway} days away`,async(t)=>{
+  if(revoked)t.mock.method(console,"error",()=>{});
   const user={id:"10000000-0000-4000-8000-000000000001",aud:"authenticated",role:"authenticated",email:"test@ug.bilkent.edu.tr",app_metadata:{},user_metadata:{},created_at:new Date().toISOString()};
   const token=expiry=>[Buffer.from(JSON.stringify({alg:"HS256",typ:"JWT"})).toString("base64url"),Buffer.from(JSON.stringify({sub:user.id,exp:expiry,aud:"authenticated",role:"authenticated"})).toString("base64url"),Buffer.from("test-signature").toString("base64url")].join(".");
-  const stale={access_token:token(Math.floor(Date.now()/1000)-60),refresh_token:"old-refresh-token",token_type:"bearer",expires_in:3600,expires_at:Math.floor(Date.now()/1000)-60,user};
-  const jar=new Map([["sb-session-test-auth-token",`base64-${Buffer.from(JSON.stringify(stale)).toString("base64url")}`]]);
+  const storedAt=Date.now()-daysAway*86400000;
+  const staleExpiry=Math.floor(storedAt/1000)-60;
+  const stale={access_token:token(staleExpiry),refresh_token:"old-refresh-token",token_type:"bearer",expires_in:3600,expires_at:staleExpiry,user};
+  // Model normal browser expiry: cookies kept at sign-in must survive the gap.
+  const cookieExpiresAt=storedAt+policy.SESSION_COOKIE_OPTIONS.maxAge*1000;
+  const jar=new Map(cookieExpiresAt>Date.now() ? [["sb-session-test-auth-token",`base64-${Buffer.from(JSON.stringify(stale)).toString("base64url")}`]] : []);
   const writes=[];let renewals=0;
   const fetch=async url=>{
     const address=new URL(String(url));
     if(address.pathname.endsWith("/token")){
       assert.equal(address.searchParams.get("grant_type"),"refresh_token");renewals++;
+      if(revoked)return Response.json({code:"refresh_token_not_found",message:"Refresh token revoked"},{status:400});
       return Response.json({...stale,access_token:token(Math.floor(Date.now()/1000)+3600),refresh_token:"new-refresh-token",expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600});
     }
     if(address.pathname.endsWith("/user"))return Response.json(user);
@@ -47,7 +54,9 @@ test("real SSR SDK renews an expired access token and a new server client reuses
   function client(){return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL,env.NEXT_PUBLIC_SUPABASE_ANON_KEY,{
     cookieOptions:policy.SESSION_COOKIE_OPTIONS,global:{fetch},cookies:{getAll:()=>[...jar].map(([name,value])=>({name,value})),setAll(cookies){for(const cookie of cookies){writes.push(cookie);if(cookie.options.maxAge===0)jar.delete(cookie.name);else jar.set(cookie.name,cookie.value);}}},
   });}
-  const first=await client().auth.getClaims();assert.equal(first.error,null);assert.equal(first.data.claims.sub,user.id);assert.equal(renewals,1);
+  const first=await client().auth.getClaims();
+  if(revoked){assert.ok(first.error);assert.equal(first.data,null);assert.equal(renewals,1);assert.equal(jar.size,0);return;}
+  assert.equal(first.error,null);assert.equal(first.data.claims.sub,user.id);assert.equal(renewals,1);
   assert.ok(writes.some(cookie=>cookie.options.maxAge===400*86400&&cookie.options.sameSite==="lax"&&cookie.options.secure));
   const reopened=await client().auth.getClaims();assert.equal(reopened.data.claims.sub,user.id);assert.equal(renewals,1);
   assert.ok([...jar.values()].every(value=>!value.includes("password")));

@@ -1,5 +1,6 @@
-// Match Supabase SSR's persistent-cookie lifetime on every client. This is
-// browser retention, not permission to bypass Auth revocation/session limits.
+// Keep the existing 400-day retention: returning after 10+ days should still
+// allow the SDK to refresh a valid session, even after closing the browser.
+// This cannot override cleared cookies, Auth revocation, or hosted session limits.
 export const SESSION_COOKIE_OPTIONS = {
   path: "/",
   sameSite: "lax" as const,

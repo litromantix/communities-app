@@ -12,7 +12,7 @@ const id="10000000-0000-4000-8000-000000000001";
 function setup({profile={id:"actual-admin",is_platform_admin:true},error=null}={}) {
   const calls=[],refreshes=[];
   const actions=load("app/actions/moderation.ts",{
-    "next/cache":{revalidatePath:(...args)=>refreshes.push(args)},
+    "next/cache":{ updateTag() {},revalidatePath:(...args)=>refreshes.push(args)},
     "@/lib/profile":{getCurrentProfile:async()=>profile},
     "@/lib/governance/shared":shared,
     "@/lib/supabase/server":{createClient:async()=>({rpc:async(name,args)=>{calls.push({name,args});return{error};}})},

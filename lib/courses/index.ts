@@ -4,14 +4,24 @@ import { isUuid, normalizeCourseCode, type CourseSpace, type CourseExam, type Sh
 
 export async function getCourses(query = "", mine = false): Promise<{ courses: CourseSpace[]; joined: string[]; error?: string }> {
   const client = await createClient();
-  const membership = await client.from("course_members").select("space_id");
-  if (membership.error) return { courses: [], joined: [], error: "Couldn't load courses. Please try again." };
-  const joined = (membership.data ?? []).map(row => row.space_id as string);
-  if (mine && !joined.length) return { courses: [], joined };
   let request = client.from("course_spaces").select("id,code,title,academic_year,term,section,created_at");
   if (query.trim()) request = request.ilike("code", `%${normalizeCourseCode(query).slice(0,40)}%`);
-  if (mine) request = request.in("id", joined);
-  const { data, error } = await request.order("created_at", { ascending: false }).order("id").limit(60);
+  const memberships = client.from("course_members").select("space_id");
+  // All-courses reads do not depend on membership IDs. Start both HTTP reads
+  // together; only the personal filter needs to wait before filtering spaces.
+  const readSpaces = () => request.order("created_at", { ascending: false }).order("id").limit(60);
+  const [membership, spaces] = mine
+    ? await (async () => {
+      const membership = await memberships;
+      const joined = (membership.data ?? []).map(row => row.space_id as string);
+      if (membership.error || !joined.length) return [membership, { data: [], error: null }] as const;
+      request = request.in("id", joined);
+      return [membership, await readSpaces()] as const;
+    })()
+    : await Promise.all([memberships, readSpaces()]);
+  if (membership.error) return { courses: [], joined: [], error: "Couldn't load courses. Please try again." };
+  const joined = (membership.data ?? []).map(row => row.space_id as string);
+  const { data, error } = spaces;
   return { courses: (data as CourseSpace[] | null) ?? [], joined, ...(error ? { error: "Couldn't load courses. Please try again." } : {}) };
 }
 

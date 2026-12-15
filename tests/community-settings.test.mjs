@@ -19,7 +19,7 @@ const shared = load("lib/communities/shared.ts");
 function setup({ signedIn = true, error = null, row = { id: "community-1" } } = {}) {
   const writes = [], refreshes = [];
   const actions = load("app/actions/communities.ts", {
-    "next/cache": { revalidatePath: (path) => refreshes.push(path) },
+    "next/cache": { updateTag() {}, revalidatePath: (path) => refreshes.push(path) },
     "next/navigation": { redirect: (path) => { throw new Error(`Redirect: ${path}`); } },
     "@/lib/profile": { getCurrentProfile: async () => signedIn ? { id: "actual-user", university_id: "university-1" } : null },
     "@/lib/communities/shared": shared,

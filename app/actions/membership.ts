@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/profile";
 
@@ -24,6 +24,7 @@ export async function joinCommunity(
 
   revalidatePath(`/communities/${communityId}`);
   revalidatePath("/profile");
+  updateTag("public-community-directory");
   revalidatePath("/");
   revalidatePath("/communities");
   return {};
@@ -50,6 +51,7 @@ export async function leaveCommunity(
 
   revalidatePath(`/communities/${communityId}`);
   revalidatePath("/profile");
+  updateTag("public-community-directory");
   revalidatePath("/");
   revalidatePath("/communities");
   return {};

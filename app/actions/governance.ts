@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/profile";
 import { isUuid } from "@/lib/governance/shared";
@@ -18,6 +18,7 @@ async function run(communityId: string, rpc: string, args: Record<string, unknow
     if (error.code === "22023") return { error: "Check the details and current membership. Proposals need two eligible voters; removing an admin also needs an eligible replacement." };
     return { error: "Couldn't save this action. Refresh to check its current status before trying again." };
   }
+  updateTag("public-community-directory");
   revalidatePath(`/communities/${communityId}`);
   revalidatePath(`/communities/${communityId}/votes`);
   revalidatePath("/profile");

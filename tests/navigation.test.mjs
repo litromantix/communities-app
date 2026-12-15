@@ -28,7 +28,7 @@ function notices({profile = {id: "current-user", is_platform_admin: false}, fail
     return chain;
   }, rpc: async () => ({data: [], error: null})};
   const dependencies = {
-    "next/cache": {revalidatePath() {}},
+    "next/cache": { updateTag() {},revalidatePath() {}},
     "@/lib/profile": {getCurrentProfile: async () => {
       profileReads++;
       if (fail) throw new Error("private provider details");

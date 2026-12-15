@@ -17,7 +17,7 @@ const id = "10000000-0000-4000-8000-000000000001";
 function setup({ signedIn = true, platform = false, error = null, data = [], pending = 0, countError = null } = {}) {
   const calls = [], refreshes = [], countReads = [];
   const actions = load("app/actions/governance.ts", {
-    "next/cache": { revalidatePath: (...args) => refreshes.push(args) },
+    "next/cache": { updateTag() {}, revalidatePath: (...args) => refreshes.push(args) },
     "@/lib/profile": { getCurrentProfile: async () => signedIn ? { id, is_platform_admin: platform } : null },
     "@/lib/governance/shared": shared,
     "@/lib/supabase/server": { createClient: async () => ({

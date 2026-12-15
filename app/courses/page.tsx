@@ -8,11 +8,12 @@ import { courseLabel } from "@/lib/courses/shared";
 
 export const metadata: Metadata = { title: "Courses | Bilkent Comms" };
 export default async function CoursesPage({ searchParams }: PageProps<"/courses">) {
-  if (!await getCurrentProfile()) redirect("/login?next=/courses");
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q.slice(0,40) : "";
   const mine = params.mine === "1";
-  const { courses, joined, error } = await getCourses(query,mine);
+  const [profile, listing] = await Promise.all([getCurrentProfile(), getCourses(query, mine)]);
+  if (!profile) redirect("/login?next=/courses");
+  const { courses, joined, error } = listing;
   const filter = (personal: boolean) => `/courses?${new URLSearchParams({ ...(query ? {q:query} : {}), ...(personal ? {mine:"1"} : {}) })}`;
   return <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
     <div className="flex flex-wrap items-start justify-between gap-5">

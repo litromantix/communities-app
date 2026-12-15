@@ -1,48 +1,14 @@
 import { createClient } from "@/lib/supabase/server";
 import { cache } from "react";
-import type { Category, Community, CommunityRole, Member, AdminTransferCandidate } from "./shared";
+import type { Community, CommunityRole, Member, AdminTransferCandidate } from "./shared";
 
 // Data access for communities (server only). Shared types and helpers that
 // client components can also use live in ./shared.
 export * from "./shared";
+export { getCategories, getPopularCommunities, getRecentCommunities } from "./public";
 
 function requireReadable(error: { code?: string } | null) {
   if (error) throw new Error("Community information is temporarily unavailable. Please try again.");
-}
-
-export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("categories")
-    .select("slug, name, emoji")
-    .order("sort_order");
-  requireReadable(error);
-  return data ?? [];
-}
-
-export async function getPopularCommunities(limit = 6): Promise<Community[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("communities")
-    .select("*")
-    .eq("status", "approved")
-    .order("member_count", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  requireReadable(error);
-  return data ?? [];
-}
-
-export async function getRecentCommunities(limit = 6): Promise<Community[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("communities")
-    .select("*")
-    .eq("status", "approved")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  requireReadable(error);
-  return data ?? [];
 }
 
 export async function searchCommunities(

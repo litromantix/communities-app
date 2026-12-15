@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/profile";
 import { isUuid } from "@/lib/governance/shared";
@@ -26,6 +26,7 @@ export async function moderateCommunity(communityId: string, formData: FormData)
     if (["55000", "P0002"].includes(error.code ?? "")) return { error: "This community's status has changed. Refresh before trying again." };
     return { error: "Couldn't save this moderation action. Refresh to check the current status before retrying." };
   }
+  updateTag("public-community-directory");
   revalidatePath("/admin");
   revalidatePath(`/admin/communities/${communityId}`);
   revalidatePath(`/communities/${communityId}`);

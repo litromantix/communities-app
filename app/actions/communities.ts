@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/profile";
@@ -69,6 +69,7 @@ export async function reviewCommunity(_previous: CommunityReviewState, formData:
   const { error } = await supabase.rpc("review_community", { community_id: communityId, approve: decision === "approve", reason });
   if (error) return { error: "Couldn't review this request. It may already have been reviewed or your access changed. Refresh before trying again." };
   revalidatePath("/admin");
+  updateTag("public-community-directory");
   revalidatePath("/");
   revalidatePath("/communities");
   revalidatePath(`/communities/${communityId}`);
@@ -108,6 +109,7 @@ export async function updateCommunity(
   }
   if (!data) return fail("Community not found, or you no longer have permission to edit it.");
 
+  updateTag("public-community-directory");
   revalidatePath("/");
   revalidatePath("/communities");
   revalidatePath(`/communities/${communityId}`);

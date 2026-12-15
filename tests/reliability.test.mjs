@@ -4,12 +4,12 @@ import fs from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
 
-function load(path, dependencies = {}) {
+function load(path, dependencies = {}, globals = {}) {
   const exports = {};
   const code = ts.transpileModule(fs.readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
   }).outputText;
-  vm.runInNewContext(code, { exports, require(name) {
+  vm.runInNewContext(code, { exports, ...globals, require(name) {
     if (!(name in dependencies)) throw new Error(`Unexpected dependency: ${name}`);
     return dependencies[name];
   } }, { filename: path });
@@ -27,10 +27,17 @@ function queryClient(result) {
 test("database failures never masquerade as empty communities or missing membership", async () => {
   const shared = load("lib/communities/shared.ts");
   for (const error of [null, { code: "NETWORK", message: "private database details" }]) {
+    const publicMethods = load("lib/communities/public.ts", {
+      "server-only": {},
+      react: { cache: fn => fn },
+      "next/cache": { unstable_cache: fn => fn },
+      "@supabase/supabase-js": { createClient: () => queryClient({ data: null, error }) },
+    }, { process: { env: { NEXT_PUBLIC_SUPABASE_URL: "https://example.test", NEXT_PUBLIC_SUPABASE_ANON_KEY: "public" } } });
     const methods = load("lib/communities/index.ts", {
       react: { cache: fn => fn },
       "@/lib/supabase/server": { createClient: async () => queryClient({ data: null, error }) },
       "./shared": shared,
+      "./public": publicMethods,
     });
     for (const [method, args] of [
       ["getCategories", []], ["getPopularCommunities", []], ["getRecentCommunities", []],
@@ -73,7 +80,7 @@ test("profile updates only report success when a row was saved", async () => {
     const client = queryClient(result);
     client.auth = { getClaims: async () => ({ data: { claims: { sub: id } } }) };
     const { updateProfile } = load("app/actions/profile.ts", {
-      "next/cache": { revalidatePath: (...args) => refreshed.push(args) },
+      "next/cache": { updateTag() {}, revalidatePath: (...args) => refreshed.push(args) },
       "@/lib/supabase/server": { createClient: async () => client },
     });
     const form = new FormData(); form.set("fullName", "Test Member");
@@ -93,7 +100,7 @@ test("community reviews validate authority, decisions and stale requests before 
   ]) {
     const calls = [], refreshed = [];
     const { reviewCommunity } = load("app/actions/communities.ts", {
-      "next/cache": { revalidatePath: path => refreshed.push(path) },
+      "next/cache": { updateTag() {}, revalidatePath: path => refreshed.push(path) },
       "next/navigation": {},
       "@/lib/profile": { getCurrentProfile: async () => ({ is_platform_admin: scenario.admin }) },
       "@/lib/communities/shared": load("lib/communities/shared.ts"),

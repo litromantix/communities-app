@@ -1,8 +1,20 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
+  color-scheme: light;
   --background: #f7f8fc;
   --foreground: #0f172a;
+  --selection-background: #e0e7ff;
+  --selection-foreground: #312e81;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1120;
+  --foreground: #e2e8f0;
+  --selection-background: #3730a3;
+  --selection-foreground: #eef2ff;
 }
 
 @theme inline {
@@ -19,8 +31,8 @@ body {
 }
 
 ::selection {
-  background: #e0e7ff;
-  color: #312e81;
+  background: var(--selection-background);
+  color: var(--selection-foreground);
 }
 
 :focus-visible {

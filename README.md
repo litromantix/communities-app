@@ -102,6 +102,21 @@ Android device after deployment. No database migration is needed for PWA support
 
 ## Persistent sign-in
 
+Public categories are cached for one hour, and the homepage's approved community
+lists for one minute. These shared reads use an anonymous Supabase client with no
+session cookies; project URL and public key are part of the cache identity.
+Approval, settings, membership, governance, and moderation actions immediately
+expire the public directory tag after successful writes. SQL Editor or scheduled
+changes become visible in these lists after time-based revalidation. Personalized
+roles, profiles, feeds, notifications, and course scores are not shared caches.
+
+The homepage hero and search render independently of its community lists.
+Community events, announcements, and the member list each stream inside their
+own loading boundary, so a slower section does not hold up the whole page.
+Course-directory membership and course reads run concurrently for All courses;
+My courses waits for membership IDs before applying its filter. Navigation into
+communities and courses also has a prefetched loading state.
+
 Supabase owns authentication sessions; the app does not save passwords or create
 a second session system. Browser, server, and proxy clients share persistent
 cookie settings (400-day browser retention, matching the SSR SDK default; Secure

@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import {
   getCategories,
   getCommunity,
-  getMembers,
   getMyRole,
   gradientFor,
 } from "@/lib/communities";
@@ -12,6 +11,9 @@ import { getCurrentProfile } from "@/lib/profile";
 import MembershipButton from "./MembershipButton";
 import Announcements from "./Announcements";
 import Events from "./Events";
+import CommunityMembers from "./CommunityMembers";
+import SectionLoading from "@/app/components/SectionLoading";
+import { Suspense } from "react";
 
 export async function generateMetadata({
   params,
@@ -49,10 +51,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
   const banner = community.status !== "approved" ? STATUS_BANNERS[community.status] : null;
   const isCreator = profile?.id === community.created_by;
   const isApproved = community.status === "approved";
-  const [members, myRole] = await Promise.all([
-    isApproved ? getMembers(community.id) : [],
-    profile ? getMyRole(community.id, profile.id) : null,
-  ]);
+  const myRole = profile ? await getMyRole(community.id, profile.id) : null;
   const created = new Date(community.created_at).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -121,8 +120,8 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div className="min-w-0 space-y-6">
-            {isApproved && <Events communityId={community.id} role={myRole} />}
-            {isApproved && <Announcements communityId={community.id} role={myRole} />}
+            {isApproved && <Suspense fallback={<SectionLoading label="Upcoming events" />}><Events communityId={community.id} role={myRole} /></Suspense>}
+            {isApproved && <Suspense fallback={<SectionLoading label="Announcements" />}><Announcements communityId={community.id} role={myRole} /></Suspense>}
             <section className="min-w-0 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-6 sm:p-8">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">About</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700 dark:text-slate-200">
@@ -153,40 +152,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps<
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Raise concerns and take part in member votes.</p>
                 <Link href={`/communities/${community.id}/votes`} className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-4 py-3 text-sm font-semibold text-indigo-700 dark:text-indigo-300 ring-1 ring-indigo-200 dark:ring-indigo-900 transition hover:bg-indigo-100 dark:hover:bg-indigo-900">View community votes <span aria-hidden="true">&rarr;</span></Link>
               </section>}
-            <section className="min-w-0 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-6 sm:p-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Members · {members.length}
-              </h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                {members.map((m) =>
-                  m.profile ? (
-                    <li key={m.profile.id} className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900 font-semibold text-indigo-700 dark:text-indigo-300">
-                        {m.profile.full_name.charAt(0).toUpperCase()}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2">
-                          <span className="truncate font-medium">{m.profile.full_name}</span>
-                          {m.role === "admin" && (
-                            <span className="rounded-full bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300">
-                              Admin
-                            </span>
-                          )}
-                          {m.profile.id === profile?.id && (
-                            <span className="text-xs text-slate-400">(you)</span>
-                          )}
-                        </span>
-                        {m.profile.department && (
-                          <span className="block truncate text-sm text-slate-500 dark:text-slate-400">
-                            {m.profile.department}
-                          </span>
-                        )}
-                      </span>
-                    </li>
-                  ) : null,
-                )}
-              </ul>
-            </section>
+            <Suspense fallback={<SectionLoading label="Members" />}><CommunityMembers communityId={community.id} viewerId={profile?.id} /></Suspense>
             </aside>
           )}
         </div>

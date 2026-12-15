@@ -1,21 +1,12 @@
 import Link from "next/link";
-import { CommunityGrid, EmptyState } from "./components/CommunityCard";
+import { Suspense } from "react";
 import SearchBar from "./components/SearchBar";
 import PlatformGuide from "./components/PlatformGuide";
-import {
-  getCategories,
-  getPopularCommunities,
-  getRecentCommunities,
-} from "@/lib/communities";
+import HomeCategories from "./components/HomeCategories";
+import HomeCommunities from "./components/HomeCommunities";
+import SectionLoading from "./components/SectionLoading";
 
-export default async function Home() {
-  const [categories, popular, recent] = await Promise.all([
-    getCategories(),
-    getPopularCommunities(),
-    getRecentCommunities(),
-  ]);
-  const categoryNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
-
+export default function Home() {
   return (
     <main className="flex-1">
       {/* Hero */}
@@ -58,57 +49,14 @@ export default async function Home() {
             <SearchBar />
           </div>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/communities?category=${c.slug}`}
-                className="rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 px-4 py-2 text-sm text-slate-700 dark:text-slate-200 backdrop-blur transition hover:border-indigo-300 dark:hover:border-indigo-700 hover:text-indigo-700 dark:hover:text-indigo-300"
-              >
-                <span className="mr-1.5">{c.emoji}</span>
-                {c.name}
-              </Link>
-            ))}
-          </div>
+          <Suspense fallback={<div aria-busy="true" aria-label="Loading categories" className="mt-6 h-24" />}><HomeCategories /></Suspense>
         </div>
       </section>
 
-      {/* Popular */}
-      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">Popular at Bilkent</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              The communities with the most members.
-            </p>
-          </div>
-          <Link
-            href="/communities"
-            className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300"
-          >
-            View all →
-          </Link>
-        </div>
-
-        {popular.length > 0 ? (
-          <CommunityGrid communities={popular} categoryNames={categoryNames} />
-        ) : (
-          <EmptyState title="No communities yet">
-            Be the first to start one.
-          </EmptyState>
-        )}
-      </section>
-
-      {/* Recent */}
-      {recent.length > 3 && (
-        <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6 sm:pb-16">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">Recently created</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">New on campus. Get in early.</p>
-          </div>
-          <CommunityGrid communities={recent} categoryNames={categoryNames} />
-        </section>
-      )}
+      <Suspense fallback={<div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6"><SectionLoading label="Popular communities" /></div>}>
+        <HomeCommunities />
+      </Suspense>
+      <Suspense fallback={null}><HomeCommunities recent /></Suspense>
 
       <PlatformGuide />
 

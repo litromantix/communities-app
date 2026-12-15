@@ -2,6 +2,20 @@
 
 A community platform for Bilkent University students. Built with Next.js and Supabase.
 
+## Light and dark themes
+
+Use the sun/moon button in the header to switch themes. The app follows the device
+setting until a choice is saved in this browser, then keeps that choice across
+pages and visits. Changes sync between tabs; storage failures still allow an
+in-page switch. The preference is local, not attached to a student account.
+
+A static head script applies the theme before hydration to prevent a bright
+flash. Tailwind dark variants style page surfaces, forms, dialogs, and status
+messages. Offline and standalone error pages share the same preference and
+palette. The service-worker cache version was bumped for the updated offline
+page; installed users can accept **Update app** when offered. No environment
+variables or SQL migration are needed.
+
 ## Course exam-score sharing
 
 Run `0015_course_scores.sql` once after `0014`. The **Courses** navigation item

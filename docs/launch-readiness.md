@@ -1,6 +1,49 @@
 # Launch readiness
 
-Latest launch review: 1 December 2026.
+Latest launch review: 18 December 2026.
+
+## Production review after the Frankfurt migration (18 December 2026)
+
+Checked `https://communities-app-omega.vercel.app` without signing in:
+
+- All **68 desktop/mobile browser checks passed on production**, including public
+  pages, authentication redirects, keyboard navigation, narrow phone layouts,
+  light/dark themes, PWA resources, service-worker activation and offline recovery.
+- All **200 source/database tests passed**. ESLint and the production build passed.
+  The production dependency audit reported **zero known vulnerabilities**.
+- Live responses identify Frankfurt (`fra1`). The Supabase URL found in the
+  deployed browser assets matches the locally configured Frankfurt project.
+- Public Auth settings enable email signup, allow registration, and require
+  email confirmation. These settings do not establish SMTP delivery or templates.
+- Anonymous reads against 18 profile, membership, feed, attendance, private-note,
+  notification, push, course, ballot, and moderation tables returned no rows.
+  Requests used the public key; this does not substitute for signed-in role tests.
+- Support email links are configured, and rules/privacy/install pages are usable
+  before sign-in. No configured current or previous server-secret values were
+  found in the three inspected HTML pages and their 11 initial JavaScript assets.
+  This is a limited asset scan, not a complete security audit.
+- One anonymous homepage request completed in about 405 ms from this machine.
+  This is a spot check, not a signed-in or mobile performance benchmark.
+
+The owner confirmed on 18 December that post-migration signup email and
+closed-app phone notification delivery have not yet been tested.
+
+Before inviting students broadly, verify these live behaviors after migration:
+
+1. A fresh Bilkent account outside the Supabase project team receives its signup
+   confirmation, follows the link, and can join a community. Also test password
+   reset delivery and the final password-change screen.
+2. A signed-in recipient receives a new announcement in the inbox and a phone
+   alert while the installed app is closed. Pre-migration phone tests do not
+   verify the new project's webhook, Vault secrets, or scheduled jobs.
+3. Confirm the Frankfurt webhook and two background jobs are enabled, and the
+   Sydney webhook/jobs are disabled. `supabase/checks/launch.sql` provides
+   read-only SQL checks for the new project; it is not a migration.
+
+No valid signup/recovery emails, accounts, posts, votes, or push deliveries were
+created by this automated production review. Authenticated browser workflows and
+physical-phone delivery remain manual checks; their SQL permissions and server
+logic are covered by the isolated automated tests.
 
 ## Production check before the LinkedIn pilot
 

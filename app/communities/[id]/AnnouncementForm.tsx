@@ -54,7 +54,7 @@ export default function AnnouncementForm({ communityId, announcement, onSaved, o
         <p role="status" className="rounded-xl bg-emerald-50 dark:bg-emerald-950 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-300">Announcement published.</p>
       )}
       <div className="flex items-center gap-3">
-        {onCancel && <button type="button" disabled={pending} onClick={onCancel} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm font-medium text-slate-600 dark:text-slate-300 disabled:opacity-50">Cancel</button>}
+        {onCancel && <button type="button" disabled={pending} onClick={onCancel} className="shrink-0 whitespace-nowrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm font-medium text-slate-600 dark:text-slate-300 disabled:opacity-50">Cancel</button>}
         <SubmitButton pending={pending}>{announcement ? "Save changes" : "Publish announcement"}</SubmitButton>
       </div>
     </form>

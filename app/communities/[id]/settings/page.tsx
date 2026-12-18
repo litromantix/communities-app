@@ -24,8 +24,7 @@ export default async function CommunitySettingsPage({ params }: PageProps<"/comm
           <span className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Community settings</span>
           <h1 className="mt-3 text-3xl font-bold tracking-tight">Make it yours</h1>
           <p className="mt-3 break-words font-medium text-slate-700 dark:text-slate-200">{community.name}</p>
-          <p className="mt-3 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Keep your community&apos;s details up to date so students know what to expect. Preview its appearance as you edit.</p>
-          <div className="mt-6 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/60 p-4 text-sm leading-relaxed text-indigo-900 dark:text-indigo-200">Changes go live as soon as you save. Community approval and admin access are managed separately.</div>
+          <div className="mt-6 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/60 p-4 text-sm leading-relaxed text-indigo-900 dark:text-indigo-200">Changes go live when you save.</div>
           <Link href={`/communities/${id}`} className="mt-6 inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-950">Return without saving</Link>
         </header>
         <div className="min-w-0 space-y-6">

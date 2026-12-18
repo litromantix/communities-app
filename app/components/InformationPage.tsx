@@ -14,8 +14,8 @@ export default function InformationPage({ title, description, children }: {
         {children}
       </div>
       <nav aria-label="Community information" className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-indigo-700 dark:text-indigo-300">
-        <Link href="/rules" className="py-2 hover:underline">Community rules</Link>
-        <Link href="/privacy" className="py-2 hover:underline">Privacy</Link>
+        {/* <Link href="/rules" className="py-2 hover:underline">Community rules</Link> */}
+        {/* <Link href="/privacy" className="py-2 hover:underline">Privacy</Link> */}
         <Link href="/support" className="py-2 hover:underline">Support &amp; contact</Link>
       </nav>
     </main>

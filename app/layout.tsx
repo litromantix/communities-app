@@ -49,8 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p className="text-slate-500 dark:text-slate-400"><span className="font-semibold text-slate-800 dark:text-slate-100">Bilkent Comms</span> · Find your people on campus.</p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-1 font-medium text-indigo-600 dark:text-indigo-400">
               <Link href="/communities" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Explore</Link>
-              <Link href="/rules" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Community rules</Link>
-              <Link href="/privacy" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Privacy</Link>
+              {/* <Link href="/rules" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Community rules</Link> */}
+              {/* <Link href="/privacy" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Privacy</Link> */}
               <Link href="/support" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Support &amp; contact</Link>
               <Link href="/install" className="py-2 hover:text-indigo-800 dark:hover:text-indigo-200">Install app</Link>
             </nav>

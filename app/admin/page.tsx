@@ -27,8 +27,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       <span className="inline-flex rounded-full border border-indigo-100 dark:border-indigo-900 bg-indigo-50 dark:bg-indigo-950 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">Platform admin</span>
       <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">Platform moderation</h1>
       <p className="mt-1 text-slate-500 dark:text-slate-400">
-        {pending.length} waiting for review. Approved communities become visible to
-        everyone, and the creator becomes their community admin.
+        {pending.length} waiting for review.
       </p>
 
       <div className="mt-8 space-y-4">

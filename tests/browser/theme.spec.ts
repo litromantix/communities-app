@@ -26,7 +26,8 @@ test("manual choice persists across pages, reloads and a new tab",async({page,co
   await expect(page.getByRole("navigation",{name:"Main navigation"})).toBeVisible();
   await toggle.click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
   expect(await page.evaluate(()=>localStorage.getItem("bilkent-comms-theme"))).toBe("dark");
-  await page.getByRole("navigation",{name:"Footer",exact:true}).getByRole("link",{name:"Privacy",exact:true}).click();
+  await page.getByRole("navigation",{name:"Footer",exact:true}).getByRole("link",{name:"Support & contact",exact:true}).click();
+  await expect(page).toHaveURL("/support");
   await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
   await page.reload();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
   const other=await context.newPage();await other.goto("/login");

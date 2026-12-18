@@ -75,14 +75,13 @@ export default function PushControls({configured,publicKey}:{configured:boolean;
       if(result.error){setMessage(result.error);return;}
       setEnabled(false);
       try{await (await registration?.pushManager.getSubscription())?.unsubscribe();}catch{/* Removed from the server already. */}
-      setMessage("Phone notifications disabled on this device. Your inbox still works.");
+      setMessage("Phone notifications disabled on this device.");
     }catch{setMessage("Couldn't disable notifications. Please try again.");}
     finally{setBusy(false);}
   }
   return <section aria-labelledby="phone-notifications-heading" className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-6">
     <h2 id="phone-notifications-heading" className="font-semibold">Phone notifications</h2>
-    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">Get a short alert when a new notification arrives, even when the app is closed. Previews say you have an update; private notes and community details stay inside the app.</p>
-    {!configured?<p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Phone notifications are being set up. Your inbox below still works.</p>
+    {!configured?<p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Phone notifications are being set up.</p>
       :state==="loading"?<p role="status" className="mt-3 text-sm text-slate-500 dark:text-slate-400">Checking this device...</p>
       :state==="install"?<p className="mt-3 text-sm text-slate-600 dark:text-slate-300">On iPhone or iPad, <Link href="/install" className="font-medium text-indigo-700 dark:text-indigo-300 underline">add the app to your Home Screen</Link> and open it from there to enable notifications.</p>
       :state==="unsupported"?<p className="mt-3 text-sm text-slate-500 dark:text-slate-400">This browser doesn&apos;t support phone notifications here. You can still use the inbox.</p>

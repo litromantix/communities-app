@@ -36,7 +36,6 @@ export function NotificationItem({item,dateText}:{item:AppNotification;dateText:
       <time dateTime={item.created_at}>{dateText}</time>
     </div>
     <h2 className="mt-3 text-base font-semibold text-slate-900 dark:text-slate-50">{copy.title} {!item.read_at&&<span className="ml-2 inline-block rounded-full bg-indigo-100 dark:bg-indigo-900 px-2 py-0.5 align-middle text-xs font-medium text-indigo-700 dark:text-indigo-300">Unread</span>}</h2>
-    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy.description}</p>
     <div className="mt-4 flex flex-wrap gap-2">
       <button disabled={pending} onClick={()=>act(true)} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Open</button>
       <button disabled={pending} onClick={()=>act()} className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50">{item.read_at?"Mark as unread":"Mark as read"}</button>

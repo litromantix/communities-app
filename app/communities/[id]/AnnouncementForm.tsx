@@ -33,7 +33,6 @@ export default function AnnouncementForm({ communityId, announcement, onSaved, o
     <form action={action} className="space-y-4 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-indigo-50/40 dark:bg-indigo-950/40 p-4 sm:p-5">
       <div>
         <h3 className="font-semibold text-slate-900 dark:text-slate-50">{announcement ? "Edit announcement" : "Share an update"}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">Announcements are visible to community members.</p>
       </div>
       <fieldset disabled={pending} className="min-w-0 space-y-4 disabled:opacity-70">
         <Field label="Title" name="title" required minLength={3} maxLength={ANNOUNCEMENT_TITLE_MAX} autoFocus={Boolean(announcement)}

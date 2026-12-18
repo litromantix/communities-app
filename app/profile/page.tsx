@@ -42,7 +42,7 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
         <section className="min-w-0 rounded-3xl border border-slate-200/80 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-6 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800 pb-6">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 dark:bg-indigo-900 text-xl font-bold text-indigo-700 dark:text-indigo-300">{profile.full_name.charAt(0).toUpperCase()}</span>
-            <div className="min-w-0"><h2 className="font-semibold">Personal details</h2><p className="text-sm text-slate-500 dark:text-slate-400">Let your community get to know you.</p></div>
+            <div className="min-w-0"><h2 className="font-semibold">Personal details</h2></div>
           </div>
           <ProfileForm profile={profile} />
         </section>

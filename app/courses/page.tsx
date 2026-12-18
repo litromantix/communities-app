@@ -17,7 +17,7 @@ export default async function CoursesPage({ searchParams }: PageProps<"/courses"
   const filter = (personal: boolean) => `/courses?${new URLSearchParams({ ...(query ? {q:query} : {}), ...(personal ? {mine:"1"} : {}) })}`;
   return <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
     <div className="flex flex-wrap items-start justify-between gap-5">
-      <div><p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Learn together</p><h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Courses &amp; exam scores</h1><p className="mt-3 max-w-2xl leading-relaxed text-slate-500 dark:text-slate-400">Find your course, semester, and section. Join classmates and choose whether to share your exam scores with your name.</p></div>
+      <div><p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Learn together</p><h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Courses &amp; exam scores</h1></div>
       <Link href="/courses/new" className="rounded-xl bg-slate-900 dark:bg-indigo-600 px-5 py-3 text-sm font-semibold text-white dark:hover:bg-indigo-700">Create course space</Link>
     </div>
     <div className="mt-7 rounded-2xl border border-indigo-100 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/60 p-5 text-sm leading-relaxed text-indigo-950 dark:text-indigo-100">Scores are voluntary and self-reported. Only members of a course space can see its scores, but any student at your university can join. Enrollment and grades are not verified by Bilkent.</div>

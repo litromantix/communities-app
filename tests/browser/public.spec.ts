@@ -86,13 +86,15 @@ test("small phones keep navigation and account fields within the viewport", asyn
   }
 });
 
-test("footer information links work before sign-in", async ({ page }) => {
+test("footer keeps support and install links without policy links", async ({ page }) => {
   await page.goto("/login");
-  for (const [name, path] of [["Community rules", "/rules"], ["Privacy", "/privacy"], ["Support & contact", "/support"]]) {
+  for (const [name, path] of [["Install app", "/install"], ["Support & contact", "/support"]]) {
     await page.getByRole("navigation", { name: "Footer", exact: true }).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(path);
     await expect(page.locator("h1")).toBeVisible();
   }
+  await expect(page.getByRole("link", { name: "Community rules", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Privacy", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Reset your password", exact: true })).toHaveAttribute("href", "/forgot-password");
   const reportLink = page.getByRole("link", { name: "Report a safety concern by email" });
   await expect(reportLink).toHaveAttribute("href", /^mailto:[^?]+\?subject=Bilkent%20Comms%3A%20private%20safety%20report$/);

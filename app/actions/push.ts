@@ -23,7 +23,7 @@ export async function getPushDeviceState():Promise<{enabled:boolean;error?:strin
 }
 
 export async function enablePushDevice(value:unknown):Promise<{saved?:boolean;error?:string}>{
-  if(!pushConfigured())return{error:"Phone notifications are being set up. Your inbox still works."};
+  if(!pushConfigured())return{error:"Push notifications are being set up. Your inbox still works."};
   const subscription=parseSubscription(value);if(!subscription)return{error:"This browser's push subscription is not supported. Try a supported browser."};
   const profile=await getCurrentProfile();if(!profile)return{error:"Please log in again."};
   try{
@@ -33,7 +33,7 @@ export async function enablePushDevice(value:unknown):Promise<{saved?:boolean;er
     if(error||typeof data!=="string"||!isUuid(data))return{error:"Couldn't enable notifications. Try again, or remove an old device if you've reached the device limit."};
     (await cookies()).set(PUSH_DEVICE_COOKIE,data,{...SESSION_COOKIE_OPTIONS,httpOnly:true});
     return{saved:true};
-  }catch{return{error:"Couldn't enable phone notifications. Please try again."};}
+  }catch{return{error:"Couldn't enable push notifications. Please try again."};}
 }
 
 export async function disablePushDevice():Promise<{saved?:boolean;error?:string}>{

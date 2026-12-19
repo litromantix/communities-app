@@ -29,14 +29,14 @@ async function setup({choice="granted",saveError=false}={}){
 }
 test("push permission is requested only after an explicit tap, before subscription network work",async()=>{
   const s=await setup();try{
-    assert.deepEqual(s.trace,[]);s.button("Enable phone notifications").props.onClick();await tick();
+    assert.deepEqual(s.trace,[]);s.button("Enable notifications").props.onClick();await tick();
     assert.deepEqual(s.trace,["permission","subscribe","save"]);assert.ok(s.button("Disable on this device"));
-    s.button("Disable on this device").props.onClick();await tick();assert.ok(s.trace.includes("disable"));assert.ok(s.button("Enable phone notifications"));
+    s.button("Disable on this device").props.onClick();await tick();assert.ok(s.trace.includes("disable"));assert.ok(s.button("Enable notifications"));
   }finally{s.cleanup();}
 });
 test("denying permission creates no device and failed enrollment removes the browser subscription",async()=>{
-  const denied=await setup({choice:"denied"});try{denied.button("Enable phone notifications").props.onClick();await tick();assert.deepEqual(denied.trace,["permission"]);assert.equal(denied.button("Enable phone notifications").props.disabled,true);}finally{denied.cleanup();}
-  const failed=await setup({saveError:true});try{failed.button("Enable phone notifications").props.onClick();await tick();assert.deepEqual(failed.trace,["permission","subscribe","save","unsubscribe"]);assert.ok(failed.button("Enable phone notifications"));}finally{failed.cleanup();}
+  const denied=await setup({choice:"denied"});try{denied.button("Enable notifications").props.onClick();await tick();assert.deepEqual(denied.trace,["permission"]);assert.equal(denied.button("Enable notifications").props.disabled,true);}finally{denied.cleanup();}
+  const failed=await setup({saveError:true});try{failed.button("Enable notifications").props.onClick();await tick();assert.deepEqual(failed.trace,["permission","subscribe","save","unsubscribe"]);assert.ok(failed.button("Enable notifications"));}finally{failed.cleanup();}
 });
 
 test("device status clears enrollment after an account or Auth session changes",async()=>{

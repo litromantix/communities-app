@@ -1,4 +1,4 @@
-# Phone notification setup
+# Push notification setup
 
 The code is implemented, but delivery needs the following production setup.
 Never paste the server key, VAPID private key, or delivery secret into chat or Git.
@@ -89,7 +89,7 @@ Check Cron/webhook logs and Vercel response codes if a send does not arrive.
 
 1. Open the production app, sign in, and accept **Update app** if offered.
 2. On iPhone/iPad, install to the Home Screen and launch from there first.
-3. Open Notifications and tap **Enable phone notifications**, then allow permission.
+3. Open Notifications and tap **Enable notifications**, then allow permission.
 4. From a different account, publish an announcement or reply to a private note.
 5. Close the recipient's app and check that the generic phone alert arrives.
 6. Tap it: it should open the protected inbox, requiring login if necessary.

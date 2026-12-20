@@ -1,6 +1,46 @@
 # Launch readiness
 
-Latest launch review: 18 December 2026.
+Latest launch review: 20 December 2026.
+
+## Final small-beta review (20 December 2026)
+
+Result: no blocking issue found in the checks performed. Suitable for a small
+student beta, with the authenticated workflows below exercised by testers.
+
+- The owner reports successful email verification and notification delivery
+  tests after the Frankfurt migration. These are owner-run checks, not automated
+  email or physical-device tests.
+- **200 source/database tests passed**, along with ESLint and the production
+  build. The production dependency audit reported **zero known vulnerabilities**.
+- Production browser checks covered all **68 desktop/mobile scenarios**. The
+  initial run passed 67 and timed out opening `/install` in the desktop offline
+  test, before reaching its offline assertions. That scenario passed unchanged
+  in an isolated production rerun; no application change was made to hide it.
+- Public pages returned HTTP 200 from Frankfurt. Deployed browser configuration
+  matches the local Frankfurt Supabase project. Email signup is enabled and
+  email confirmation is required.
+- Anonymous queries returned no rows from all 18 checked private application
+  tables. No configured current/previous server-secret values appeared in the
+  four HTML pages and their 12 initial JavaScript assets inspected. These checks
+  are limited in scope and do not constitute a complete security audit.
+- Public email callback routes stayed on the production origin, rejected missing
+  tokens, and returned `no-store` and `no-referrer` headers. Support contact links
+  were configured; PWA installation, offline fallback, themes, and login gates
+  were covered by the browser checks.
+- The first sampled homepage response took about four seconds; three repeat
+  requests completed in approximately 135–499 ms, with the hero available in
+  125–480 ms. These are anonymous spot checks, not a load test or a promise of
+  signed-in phone performance.
+
+Beta testers should exercise joining/leaving, announcements, event attendance,
+organizer notes/replies, and voluntary named scores using their own accounts.
+Live role-specific mutations, hosted session limits, Cron/Vault settings, and
+Sydney job shutdown were not independently inspected in this review. Their
+implementation is covered by isolated tests; the read-only SQL checklist remains
+available at `supabase/checks/launch.sql` for dashboard configuration checks.
+
+No accounts, valid verification/recovery messages, posts, or push deliveries were
+created by the automated live checks.
 
 ## Production review after the Frankfurt migration (18 December 2026)
 
